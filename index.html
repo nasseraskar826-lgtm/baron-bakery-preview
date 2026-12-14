@@ -11,9 +11,10 @@
   <meta property="og:description" content="Pick a dough, drag your toppings on, order on WhatsApp.">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/img/logo-choc.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preload" href="assets/fonts/montserrat-extrabold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/montserrat-medium.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=18">
+  <link rel="stylesheet" href="css/styles.css?v=21">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Bakery","name":"Baron Bakery Group","url":"https://www.baronbakerygroup.com",
    "servesCuisine":["Bakery","Pizza","Lebanese"],"priceRange":"$",
@@ -33,7 +34,7 @@
       <a href="#lab">Customizable</a>
       <a href="#branches">Branches</a>
     </nav>
-    <a class="btn btn-sm" href="#lab">Build a pizza</a>
+    <div class="nav-cta"><button type="button" class="nav-cart" data-open-cart aria-label="Open your order"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h7.6a1.5 1.5 0 0 0 1.5-1.1L20.5 9H7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.4" fill="currentColor"/><circle cx="17" cy="20" r="1.4" fill="currentColor"/></svg><b data-cart-count></b></button><a class="btn btn-sm" href="#lab">Build a pizza</a></div>
   </header>
 
   <main id="main">
@@ -146,12 +147,16 @@
           <h3 class="sum-name">Margherita</h3>
           <ul class="sum-list"></ul>
           <div class="sum-total"><span>Total</span><b data-v="">$12</b></div>
-          <label class="sum-branch">Bake it at
-            <select id="lab-branch"></select>
-          </label>
-          <a class="btn btn-block" id="lab-order" href="#" target="_blank" rel="noopener">Order on WhatsApp</a>
+          <div class="sum-opts">
+            <div class="sum-size" role="group" aria-label="Size">
+              <button type="button" data-size="s">S<small>25 cm</small></button><button type="button" data-size="m" class="on">M<small>30 cm</small></button><button type="button" data-size="l">L<small>36 cm</small></button>
+            </div>
+            <div class="qty sum-qty" role="group" aria-label="How many"><button type="button" data-qty="-1" aria-label="One less">−</button><span>1</span><button type="button" data-qty="1" aria-label="One more">+</button></div>
+          </div>
+          <button type="button" class="btn btn-block" id="lab-add">Add to cart</button>
+          <button type="button" class="btn btn-ghost btn-block sum-cancel" id="lab-cancel">Cancel editing</button>
           <button type="button" class="btn btn-ghost btn-block" id="lab-reset">Start over</button>
-          <p class="sum-note">Final price confirmed by the branch.</p>
+          <p class="sum-note">Add as many pizzas as you like, then order them all from the cart.</p>
         </aside>
       </div>
     </section>
@@ -191,9 +196,10 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="js/hscroll.js?v=18"></script>
-  <script src="js/data.js?v=18"></script>
-  <script src="js/app.js?v=18"></script>
-  <script src="js/lab.js?v=18"></script>
+  <script src="js/hscroll.js?v=21"></script>
+  <script src="js/data.js?v=21"></script>
+  <script src="js/cart.js?v=21"></script>
+  <script src="js/app.js?v=21"></script>
+  <script src="js/lab.js?v=21"></script>
 </body>
 </html>

@@ -56,8 +56,13 @@
           <div class="card-body">
             <h3>${it.name}</h3>
             ${it.desc ? `<p>${it.desc}</p>` : ""}
+            ${key === "pizza" ? `
+            <div class="card-size" role="group" aria-label="Size">${D.lab.sizes.map((z) => `<button type="button" data-sz="${z.id}"${z.id === "m" ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"'}>${z.id.toUpperCase()}</button>`).join("")}</div>
+            <div class="card-foot"><span class="price" data-base="${it.price}">${money(it.price)}</span>
+              <button type="button" class="chip chip-add" data-cart="${it.id}">Add <span>+</span></button></div>
+            <button type="button" class="card-custom" data-custom="${it.id}">Customize it <span>→</span></button>` : `
             <div class="card-foot"><span class="price">${it.from ? "from " : ""}${money(it.price)}</span>
-            ${key === "pizza" ? `<button type="button" class="chip" data-custom="${it.id}">Customize <span>→</span></button>` : key === "charcuterie" ? `<button type="button" class="chip" data-add="${it.id}">Add to pizza <span>+</span></button>` : ""}</div>
+            ${key === "charcuterie" ? `<button type="button" class="chip" data-add="${it.id}">Add to pizza <span>+</span></button>` : ""}</div>`}
           </div>
         </article>`).join("") + `</div>`;
     }
@@ -92,12 +97,28 @@
   if (!RM) ScrollTrigger.create({ trigger: body, start: "top 80%", once: true, onEnter: () => animateCards($(".cat:not([hidden])", body)) });
 
   /* customize / add buttons jump to the lab */
+  const cardSize = (card) => (card.querySelector(".card-size .on") || {}).dataset?.sz || "m";
   body.addEventListener("click", (e) => {
+    const z = e.target.closest("[data-sz]");
+    if (z) {
+      const card = z.closest(".card");
+      card.querySelectorAll("[data-sz]").forEach((b) => { b.classList.toggle("on", b === z); b.setAttribute("aria-pressed", b === z); });
+      const pr = card.querySelector(".price"), sz = D.lab.sizes.find((x) => x.id === z.dataset.sz);
+      pr.textContent = money(Math.max(1, +pr.dataset.base + sz.add));
+      return;
+    }
+    const k = e.target.closest("[data-cart]");
+    if (k) {
+      window.CART && CART.addMenu(k.dataset.cart, cardSize(k.closest(".card")));
+      k.classList.remove("added"); void k.offsetWidth; k.classList.add("added");
+      k.innerHTML = `Added <span>✓</span>`; clearTimeout(k._t); k._t = setTimeout(() => (k.innerHTML = `Add <span>+</span>`), 1400);
+      return;
+    }
     const c = e.target.closest("[data-custom]"), a = e.target.closest("[data-add]");
     if (!c && !a) return;
     const lab = $("#lab");
     const go = () => {
-      if (c) window.LAB.loadPreset(c.dataset.custom);
+      if (c) window.LAB.loadPreset(c.dataset.custom, cardSize(c.closest(".card")));
       if (a) setTimeout(() => window.LAB.addItem(a.dataset.add, null), 200);
     };
     if (lenis) lenis.scrollTo(lab, { offset: -60, duration: 1.1, onComplete: go }); else { lab.scrollIntoView(); go(); }

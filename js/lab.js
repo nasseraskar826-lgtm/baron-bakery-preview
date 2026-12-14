@@ -85,7 +85,8 @@
   const chipSrc = (ing) => `${A}chip/${ing.chip}.webp?v=3`;
 
   /* ---------- state ---------- */
-  const state = { dough: "traditional", sauce: "red", sauceAmt: "regular", items: [], amt: {}, reg: {}, cheeseTop: false, baked: false, active: null, preset: "margherita" };
+  const state = { dough: "traditional", sauce: "red", sauceAmt: "regular", items: [], amt: {}, reg: {}, cheeseTop: false, baked: false, active: null, preset: "margherita", size: "m", qty: 1, editing: null };
+  const SIZE = Object.fromEntries(L.sizes.map((x) => [x.id, x]));
 
   /* ---------- scaffold ---------- */
   const stage = $("#lab-stage");
@@ -94,8 +95,8 @@
   stage.innerHTML = `
   <div class="pz" role="img" aria-label="Your pizza">
     <div class="pz-shadow"></div>
-    ${L.doughs.map((d) => `<img class="pz-base raw" data-d="${d.id}" src="${A}raw-${d.id}.webp" alt="" draggable="false">`).join("")}
-    ${L.doughs.map((d) => `<img class="pz-base baked" data-d="${d.id}" src="${A}bake-${d.id}.webp" alt="" draggable="false" loading="lazy">`).join("")}
+    ${L.doughs.map((d) => `<img class="pz-base raw" data-d="${d.id}" data-src="${A}raw-${d.id}.webp" alt="" draggable="false">`).join("")}
+    ${L.doughs.map((d) => `<img class="pz-base baked" data-d="${d.id}" data-src="${A}bake-${d.id}.webp" alt="" draggable="false">`).join("")}
     <div class="pz-in">
       <div class="pz-dough"></div>
       <div class="pz-sauce-old"></div><div class="pz-sauce"></div>
@@ -398,7 +399,10 @@
     renderCtl(); updateGuide();
   }
   let loadTok = 0;
+  // the dough photos only download once the lab is about to be used
+  function primeImgs() { stage.querySelectorAll("img[data-src]").forEach((i) => { i.src = i.dataset.src; i.removeAttribute("data-src"); }); }
   function loadPreset(pid, animate = true, thenBake = false) {
+    primeImgs();
     const tok = ++loadTok;
     clearAll();
     setBaked(false, animate);
@@ -550,7 +554,7 @@
       const base = pr && pr.items.includes(id) ? 1 : 0;
       total += Math.max(0, units(id) - base) * ING[id].add;
     });
-    return total;
+    return Math.max(1, total + SIZE[state.size].add);
   }
   function pizzaName() {
     const pr = state.preset ? L.presets[state.preset] : null;
@@ -599,14 +603,59 @@
     tray.querySelectorAll(".dough-opt").forEach((b) => { const on = b.dataset.dough === state.dough; b.classList.toggle("on", on); b.querySelector(".ing-qty").textContent = on ? "✓" : ""; });
     tray.querySelectorAll(".lab-tab").forEach((b) => { const n = counts[b.dataset.tab]; b.querySelector(".tab-n").textContent = n && b.dataset.tab !== "dough" && b.dataset.tab !== "sauce" ? n : ""; });
     document.querySelectorAll(".preset").forEach((b) => b.classList.toggle("on", (b.dataset.preset || null) === state.preset));
-    // whatsapp
-    const br = D.branches.find((b) => b.id === ($("#lab-branch") || {}).value) || D.branches[0];
-    const lines = [`Hi Baron! I'd like to order a pizza from ${br.name}:`, `• ${pizzaName()}`, `• Dough: ${dough.name}`];
-    if (state.sauce) lines.push(`• Sauce: ${ING[state.sauce].name}${state.sauceAmt !== "regular" ? ` (${state.sauceAmt})` : ""}`);
-    if (state.items.length) lines.push(`• Toppings: ${state.items.map((id) => ING[id].name + (detail(id) ? ` (${detail(id)})` : "")).join(", ")}`);
-    if (state.cheeseTop) lines.push("• Cheese on top of the toppings");
-    lines.push(`Website price: ${money(t)}`);
-    $("#lab-order").href = `https://wa.me/${br.wa}?text=${encodeURIComponent(lines.join("\n"))}`;
+    // size, quantity, add / save button
+    sum.querySelectorAll("[data-size]").forEach((b) => { const on = b.dataset.size === state.size; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    $(".sum-qty span", sum).textContent = state.qty;
+    const editing = state.editing && window.CART && CART.has(state.editing);
+    if (!editing) state.editing = null;
+    $("#lab-add", sum).innerHTML = editing ? `Save changes · ${money(t * state.qty)}` : `Add ${state.qty > 1 ? state.qty + " " : ""}to cart · ${money(t * state.qty)}`;
+    sum.classList.toggle("is-editing", !!editing);
+    stage.style.setProperty("--sz", SIZE[state.size].scale);
+  }
+
+  /* ---------- cart ---------- */
+  function orderLines() {
+    const dough = L.doughs.find((d) => d.id === state.dough), out = [`Dough: ${dough.name}`];
+    if (state.sauce) out.push(`Sauce: ${ING[state.sauce].name}${state.sauceAmt !== "regular" ? ` (${state.sauceAmt})` : ""}`);
+    if (state.items.length) out.push(`Toppings: ${state.items.map((id) => ING[id].name + (detail(id) ? ` (${detail(id)})` : "")).join(", ")}`);
+    if (state.cheeseTop) out.push("Cheese on top of the toppings");
+    return out;
+  }
+  function snapshot() {
+    return { dough: state.dough, sauce: state.sauce, sauceAmt: state.sauceAmt, items: [...state.items], amt: { ...state.amt }, reg: { ...state.reg }, cheeseTop: state.cheeseTop, preset: state.preset };
+  }
+  function addToCart() {
+    if (!window.CART) return;
+    const lines = orderLines(), pr = state.preset && MENU_PIZZA[state.preset];
+    const wasEditing = state.editing && CART.has(state.editing);
+    CART.addCustom({ uid: wasEditing ? state.editing : null, name: pizzaName(), size: state.size, qty: state.qty, unit: price(),
+      img: `assets/img/${pr ? pr.img : "pizza-margherita"}.webp`, details: lines.join(" · "), lines, config: snapshot() });
+    toast(wasEditing ? "Pizza updated in your cart" : `Added to cart${state.qty > 1 ? ` × ${state.qty}` : ""}`);
+    state.editing = null; state.qty = 1;
+    syncUI();
+    if (wasEditing) setTimeout(() => CART.open(), 500);
+  }
+  function loadConfig(c, animate = false) {
+    primeImgs();
+    ++loadTok;
+    clearAll();
+    setBaked(false, false);
+    state.preset = c.preset || null;
+    setDough(c.dough, false);
+    setSauce(c.sauce, null, false);
+    state.sauceAmt = c.sauceAmt || "regular"; sauceLook();
+    c.items.forEach((id) => addItem(id, null, { animate, quiet: true, amt: c.amt[id], reg: c.reg[id] }));
+    if (c.cheeseTop) setCheeseTop(true);
+    syncUI();
+  }
+  function editCart(it) {
+    played = true;
+    const lab = $("#lab");
+    lab.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "start" });
+    loadConfig(it.config, true);
+    state.size = it.size; state.qty = it.qty; state.editing = it.uid;
+    syncUI();
+    toast(`Editing: ${it.name}`);
   }
 
   /* ---------- drag & drop ---------- */
@@ -712,22 +761,30 @@
     const b = e.target.closest("[data-rm]"); if (b) removeItem(b.dataset.rm);
     if (e.target.closest("#lab-reset")) loadPreset(state.preset);
   });
-  $("#lab-branch").innerHTML = D.branches.filter((b) => !b.soon).map((b) => `<option value="${b.id}">${b.name}</option>`).join("");
-  $("#lab-branch").addEventListener("change", syncUI);
   window.addEventListener("resize", () => { moveInd($(".lab-tab.on", tray), false); moveViewInd(false); });
   setDough("traditional", false);
   showBases(false);
-  loadPreset("margherita", false);
   requestAnimationFrame(() => moveViewInd(false));
+  $("#lab-summary").addEventListener("click", (e) => {
+    const z = e.target.closest("[data-size]"); if (z) { state.size = z.dataset.size; syncUI(); bump(); }
+    const q = e.target.closest("[data-qty]"); if (q) { state.qty = Math.max(1, Math.min(50, state.qty + +q.dataset.qty)); syncUI(); }
+    if (e.target.closest("#lab-add")) addToCart();
+    if (e.target.closest("#lab-cancel")) { state.editing = null; state.qty = 1; syncUI(); toast("Edit cancelled"); }
+  });
 
-  /* build animation the first time the lab scrolls into view: build the margherita, then bake it */
-  let played = false;
+  /* nothing heavy loads until the lab gets close: then lay the margherita down quietly,
+     and the first time it is really on screen, build it and bake it */
+  let played = false, primed = false;
+  const prime = () => { if (primed) return; primed = true; if (!played) loadPreset("margherita", false); };
+  new IntersectionObserver((ents, io) => { if (ents[0].isIntersecting) { io.disconnect(); prime(); } }, { rootMargin: "900px 0px" }).observe(stage);
   new IntersectionObserver((ents, io) => {
-    if (ents[0].isIntersecting && !played) { played = true; io.disconnect(); loadPreset(state.preset || "margherita", true, true); }
+    if (ents[0].isIntersecting && !played) { played = true; io.disconnect(); primed = true; loadPreset(state.preset || "margherita", true, true); }
   }, { threshold: 0.35 }).observe(stage);
+  syncUI();
 
   window.LAB = {
-    loadPreset: (id) => { played = true; loadPreset(id); },
+    loadPreset: (id, size) => { played = primed = true; if (size) state.size = size; loadPreset(id); },
+    editCart, getConfig: snapshot,
     state, addItem: (id, from, o) => addItem(id, from, o), removeItem, setDough, setBaked, setAmt, setReg, setCheeseTop, setActive,
   };
 })();

@@ -127,6 +127,12 @@ window.BARON = {
   lab: {
     /* TODO client: confirm dough surcharges + price of a blank "build from scratch" pizza and veggie/sauce add-ons */
     blankPrice: 10,
+    /* TODO client: confirm size prices. Menu and lab prices are for a Medium; Small and Large adjust them. */
+    sizes: [
+      { id: "s", name: "Small", cm: "25 cm", add: -3, scale: 0.84 },
+      { id: "m", name: "Medium", cm: "30 cm", add: 0, scale: 0.92 },
+      { id: "l", name: "Large", cm: "36 cm", add: 4, scale: 1 },
+    ],
     doughs: [
       { id: "traditional", name: "Traditional", sub: "Thin & crusty", add: 0 },
       { id: "pan", name: "Pan", sub: "Thick, baked in the pan", add: 1 },

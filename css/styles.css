@@ -5,8 +5,8 @@
 @font-face { font-family: "Montserrat"; src: url(../assets/fonts/montserrat-semibold.woff2) format("woff2"); font-weight: 600; font-display: swap; }
 @font-face { font-family: "Montserrat"; src: url(../assets/fonts/montserrat-bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
 @font-face { font-family: "Montserrat"; src: url(../assets/fonts/montserrat-extrabold.woff2) format("woff2"); font-weight: 800; font-display: swap; }
-@font-face { font-family: "DIN Arabic"; src: url(../assets/fonts/din-arabic-regular.woff2) format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "DIN Arabic"; src: url(../assets/fonts/din-arabic-bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "DIN Arabic"; src: url(../assets/fonts/din-arabic-regular.woff2) format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "DIN Arabic"; src: url(../assets/fonts/din-arabic-bold.woff2) format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
 
 :root {
   --paper: #f3eee6; --paper-2: #ebe3d6; --cream: #fffcf6;
@@ -429,3 +429,85 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   .ctl-grp svg { width: 17px; height: 17px; }
   .ctl-rm { width: 28px; height: 28px; flex: none; }
 }
+
+/* ---------- sizes, quantity, cart ---------- */
+.lab-stage { transform: scale(var(--sz, .92)); transition: transform .6s var(--spring); }
+.sum-opts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin: 4px 0 6px; }
+.sum-size { order: -2; flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 3px; border-radius: 16px; background: var(--paper-2); }
+.sum-size button { border: 0; background: none; font: inherit; font-weight: 800; font-size: 15px; color: var(--muted); border-radius: 13px; padding: 6px 0 5px; cursor: pointer; line-height: 1.1; transition: background .25s, color .25s; }
+.sum-size button small { display: block; font-size: 10px; font-weight: 600; opacity: .8; }
+.sum-size button.on { background: var(--choc); color: var(--cream); }
+.qty { display: inline-flex; align-items: center; border-radius: 16px; background: var(--paper-2); padding: 3px; }
+.qty button { width: 34px; height: 34px; border: 0; border-radius: 12px; background: #fff; color: var(--choc); font: inherit; font-size: 18px; font-weight: 800; cursor: pointer; line-height: 1; }
+.qty button:active { transform: scale(.92); }
+.qty span { min-width: 30px; text-align: center; font-weight: 800; color: var(--choc); }
+.sum-qty { margin-left: auto; }
+.sum-opts::after { content: "How many"; order: -1; flex: 1; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.sum-cancel { display: none; }
+.lab-summary.is-editing .sum-cancel { display: flex; }
+.lab-summary.is-editing #lab-reset { display: none; }
+.lab-summary.is-editing { box-shadow: 0 0 0 3px var(--kraft), 0 30px 60px -30px rgba(0, 0, 0, .6); }
+
+.card-size { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 3px; border-radius: 12px; background: var(--paper-2); margin: auto 0 10px; }
+.card-size + .card-foot { margin-top: 0; }
+.card-body > p + .card-size { margin-top: auto; padding-top: 3px; }
+.card-size button { border: 0; background: none; font: inherit; font-weight: 800; font-size: 13px; color: var(--muted); border-radius: 9px; padding: 6px 0; cursor: pointer; transition: background .2s, color .2s; }
+.card-size button.on { background: var(--choc); color: var(--cream); }
+.chip-add.added { background: var(--choc); color: var(--cream); }
+.card-custom { margin-top: 10px; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 700; color: var(--kraft); cursor: pointer; padding: 4px 0; text-align: left; }
+.card-custom span { display: inline-block; transition: transform .3s var(--spring); }
+.card-custom:hover span { transform: translateX(4px); }
+
+.nav-cta { display: flex; align-items: center; gap: 8px; }
+.nav-cart { position: relative; width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(255, 252, 246, .9); color: var(--choc); display: grid; place-items: center; cursor: pointer; box-shadow: inset 0 0 0 1.5px var(--line); }
+.nav-cart svg { width: 22px; height: 22px; }
+.nav-cart b:not(:empty) { position: absolute; top: -3px; right: -3px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: var(--kraft); color: #fff; font-size: 11px; display: grid; place-items: center; }
+
+.cart-fab { position: fixed; z-index: 60; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 8px; height: 54px; padding: 0 18px 0 14px; border: 0; border-radius: 999px;
+  background: var(--choc); color: var(--cream); font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; box-shadow: 0 16px 34px -12px rgba(0, 0, 0, .55);
+  transform: translateY(140%); transition: transform .5s var(--spring); }
+.cart-fab.show { transform: none; }
+.cart-fab svg { width: 24px; height: 24px; }
+.cart-fab-n { min-width: 22px; height: 22px; border-radius: 11px; background: var(--cream); color: var(--choc); font-size: 12px; display: grid; place-items: center; padding: 0 6px; }
+.cart-fab.pop { animation: cartpop .6s var(--spring); }
+@keyframes cartpop { 30% { transform: scale(1.15); } }
+html.cart-open .cart-fab { transform: translateY(140%); }
+html.cart-open { overflow: hidden; }
+
+.cart { position: fixed; inset: 0; z-index: 80; }
+.cart-scrim { position: absolute; inset: 0; background: rgba(46, 33, 24, .45); opacity: 0; transition: opacity .35s; }
+.cart.on .cart-scrim { opacity: 1; }
+.cart-panel { position: absolute; top: 0; right: 0; bottom: 0; width: min(440px, 100%); background: var(--cream); color: var(--ink); display: flex; flex-direction: column;
+  transform: translateX(100%); transition: transform .4s var(--ease); box-shadow: -30px 0 60px -30px rgba(0, 0, 0, .5); }
+.cart.on .cart-panel { transform: none; }
+.cart-head { display: flex; align-items: flex-start; justify-content: space-between; padding: 22px 22px 10px; }
+.cart-head h2 { margin: 2px 0 0; font-size: 28px; font-weight: 800; color: var(--choc); }
+.cart-head .eyebrow { margin: 0; }
+.cart-x { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--paper-2); color: var(--choc); font-size: 24px; cursor: pointer; line-height: 1; }
+.cart-list { list-style: none; margin: 0; padding: 0 22px; overflow-y: auto; flex: 1; overscroll-behavior: contain; }
+.ci { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.ci-img { width: 64px; height: 64px; object-fit: contain; border-radius: 50%; background: #fff; }
+.ci-body { display: grid; gap: 2px; min-width: 0; }
+.ci-name { font-size: 15px; font-weight: 800; color: var(--choc); }
+.ci-size { font-size: 12px; font-weight: 700; color: var(--kraft); }
+.ci-det { font-size: 12px; color: var(--muted); line-height: 1.35; }
+.ci-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; }
+.ci-ctl .qty button { width: 30px; height: 30px; font-size: 16px; }
+.ci-edit, .ci-rm { border: 0; background: none; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; padding: 4px 0; }
+.ci-edit { color: var(--choc); text-decoration: underline; text-underline-offset: 3px; }
+.ci-rm { color: var(--muted); }
+.ci-price { font-size: 16px; font-weight: 800; color: var(--choc); }
+.cart-empty { display: none; padding: 30px 22px; text-align: center; color: var(--muted); }
+.cart.is-empty .cart-empty { display: block; }
+.cart.is-empty .cart-foot { display: none; }
+.cart-foot { padding: 16px 22px calc(18px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--cream); }
+
+/* lighter on phones: no backdrop blur, fewer heavy shadows */
+@media (max-width: 860px), (hover: none) {
+  .nav { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 252, 246, .94); }
+  .cart-fab { right: 12px; bottom: 12px; }
+}
+@media (max-width: 700px) {
+  .card-custom { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .lab-stage, .cart-panel, .cart-fab { transition: none; } }
