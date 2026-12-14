@@ -1,5 +1,5 @@
 /* Pizza Lab — build a Baron pizza from real, photographed ingredients.
-   Layers (bottom → top): raw dough / baked crust photo → sauce → cheese (shredded raw on canvas,
+   Layers (bottom → top): raw dough / baked crust photo → sauce → cheese (shredded raw photo layer,
    melted texture once baked) → topping pieces → guides.
    Tap a chip: its pieces fly from the chip onto the pizza one by one and land in the free gaps.
    Each topping: Light / Regular / Extra, and Whole / Left / Right / Quarter. Cheese under or on top.
@@ -19,28 +19,23 @@
   }
 
   /* ---------- how each ingredient looks on the pizza ----------
-     melt: shreds colour (raw) + texture file (baked) · piece: photo pieces in assets/lab/p/<key>-<n>.webp
+     melt: photo layers cheese-raw-<melt>.webp / cheese-baked-<melt>.webp · piece: photo pieces in assets/lab/p/<key>-<n>.webp
      size = % of the topping area's diameter · n = pieces on a regular whole portion · z = stacking layer */
-  const PIECES = { pepperoni: 10, olives: 8, pepper: 15, basil: 3, bufala: 7, tomato: 4, mushroom: 4, rocca: 17, corn: 7, bresaola: 8, salami: 7, mortadella: 6, jambon: 7, turkey: 7, bacon: 8, telyeni: 7, sejouk: 7, manchego: 7, emmental: 7, goudacumin: 7, smokedcheddar: 7, roquefort: 7, halloumi: 7, chicken: 8, onion: 8, oregano: 5 };
-  const SHRED = { // raw shredded colours: [body, edge], kind
-    mozzarella: { c: ["#FBF6E6", "#DCCFAE"], k: "shred" }, cheddar: { c: ["#F6AE45", "#C97A1E"], k: "shred" },
-    pale: { c: ["#F7E6A8", "#D2B46E"], k: "shred" }, white: { c: ["#FFFDF6", "#DAD3C2"], k: "crumb" },
-    edam: { c: ["#F7CB6A", "#CC9636"], k: "shred" },
-  };
+  const PIECES = {mushroom:  4,  tomato:  4,  manchego:  7,  emmental:  7,  roquefort:  7,  pepperoni:  9,  salami:  9,  jambon:  9,  turkey:  9,  bacon:  9,  sejouk:  9,  mortadella:  9,  bresaola:  9,  olives:  12,  pepper:  9,  onion:  9,  rocca:  9,  basil:  9,  chicken:  9,  oregano:  6,  corn:  20,  telyeni:  9,  halloumi:  9,  bufala:  9,  goudacumin:  12,  smokedcheddar:  12};
   const LOOK = {
-    mozzarella: { melt: "mozzarella", shred: "mozzarella" }, cheddar: { melt: "cheddar", shred: "cheddar" },
-    kashkaval: { melt: "pale", shred: "pale" }, akkawi: { melt: "white", shred: "white" },
-    provolone: { melt: "pale", shred: "pale" }, edam: { melt: "cheddar", shred: "edam" },
-    halloumi: { size: 10, n: 10, z: 1 }, bufala: { size: 15, n: 8, z: 1 },
-    manchego: { size: 8, n: 13, z: 1 }, emmental: { size: 8, n: 13, z: 1 }, goudacumin: { size: 6.5, n: 16, z: 1 },
-    smokedcheddar: { size: 7, n: 14, z: 1 }, roquefort: { size: 7, n: 14, z: 1 },
+    mozzarella: { melt: "mozzarella" }, cheddar: { melt: "cheddar" },
+    kashkaval: { melt: "pale" }, akkawi: { melt: "white" },
+    provolone: { melt: "pale" }, edam: { melt: "cheddar" },
+    halloumi: { size: 10, n: 10, z: 1 }, bufala: { size: 13, n: 9, z: 1 },
+    manchego: { size: 8, n: 13, z: 1 }, emmental: { size: 8, n: 13, z: 1 }, goudacumin: { size: 5.5, n: 16, z: 1 },
+    smokedcheddar: { size: 5.5, n: 16, z: 1 }, roquefort: { size: 7, n: 14, z: 1 },
     pepperoni: { size: 14, n: 12, z: 2 }, salami: { size: 13, n: 11, z: 2 }, mortadella: { size: 16, n: 8, z: 2 },
     jambon: { size: 14, n: 11, z: 2 }, turkey: { size: 14, n: 11, z: 2 }, bacon: { size: 14, n: 11, z: 2 },
-    telyeni: { size: 12, n: 12, z: 2 }, bresaola: { size: 17, n: 9, z: 2 }, sejouk: { size: 7, n: 20, z: 2 },
-    chicken: { size: 11, n: 14, z: 2 }, mushroom: { size: 10, n: 14, z: 2 }, corn: { size: 3.4, n: 40, z: 2 },
-    olives: { size: 6.5, n: 16, z: 3 }, pepper: { size: 12, n: 12, z: 3 }, tomato: { size: 12, n: 9, z: 2 },
-    onion: { size: 11, n: 12, z: 3 }, rocca: { size: 12.5, n: 18, z: 4 }, basil: { size: 11, n: 8, z: 4 },
-    oregano: { size: 26, n: 7, z: 5 },
+    telyeni: { size: 13, n: 11, z: 2 }, bresaola: { size: 15, n: 10, z: 2 }, sejouk: { size: 8.5, n: 16, z: 2 },
+    chicken: { size: 9, n: 14, z: 2 }, mushroom: { size: 10, n: 14, z: 2 }, corn: { size: 3, n: 46, z: 2 },
+    olives: { size: 6, n: 18, z: 3 }, pepper: { size: 11, n: 12, z: 3 }, tomato: { size: 12, n: 9, z: 2 },
+    onion: { size: 11, n: 11, z: 3 }, rocca: { size: 13, n: 16, z: 4 }, basil: { size: 10, n: 9, z: 4 },
+    oregano: { size: 6, n: 14, z: 5 },
   };
   /* crust photos (raw + baked): radius of the topping area inside the crust, as a fraction of the image */
   const DOUGH_R = { traditional: 0.418, pan: 0.414, stuffed: 0.401 };
@@ -84,7 +79,7 @@
   <div class="pz" role="img" aria-label="Your pizza">
     <div class="pz-shadow"></div>
     ${L.doughs.map((d) => `<img class="pz-base raw" data-d="${d.id}" src="${A}raw-${d.id}.webp" alt="" draggable="false">`).join("")}
-    ${L.doughs.map((d) => `<img class="pz-base baked" data-d="${d.id}" src="${A}base-${d.id}.webp" alt="" draggable="false" loading="lazy">`).join("")}
+    ${L.doughs.map((d) => `<img class="pz-base baked" data-d="${d.id}" src="${A}bake-${d.id}.webp" alt="" draggable="false" loading="lazy">`).join("")}
     <div class="pz-in">
       <div class="pz-dough"></div>
       <div class="pz-sauce-old"></div><div class="pz-sauce"></div>
@@ -148,10 +143,11 @@
     pz.classList.toggle("is-baked", on);
     showBases(animate);
     meltEl.querySelectorAll(".pz-cheese").forEach((g) => {
-      const raw = g.querySelector("canvas"), tex = g.querySelector(".tex");
-      if (animate && !RM) { gsap.to(tex, { opacity: on ? +tex.dataset.op : 0, duration: 0.9, delay: on ? 0.25 : 0 }); gsap.to(raw, { opacity: on ? 0 : 1, duration: 0.7, delay: on ? 0.35 : 0 }); }
-      else { gsap.set(tex, { opacity: on ? +tex.dataset.op : 0 }); gsap.set(raw, { opacity: on ? 0 : 1 }); }
+      const raw = g.querySelectorAll(".c-raw"), bk = g.querySelector(".c-bk");
+      if (animate && !RM) { gsap.to(bk, { opacity: on ? 1 : 0, duration: 0.9, delay: on ? 0.2 : 0 }); gsap.to(raw, { opacity: on ? 0 : 1, duration: 0.8, delay: on ? 0.35 : 0 }); }
+      else { gsap.set(bk, { opacity: on ? 1 : 0 }); gsap.set(raw, { opacity: on ? 0 : 1 }); }
     });
+    swapSauce(animate);
     if (animate && !RM && on) {
       const heat = $(".pz-heat", stage);
       gsap.timeline().fromTo(heat, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1.04, duration: 0.45, ease: "power2.out" })
@@ -172,14 +168,22 @@
   /* ---------- sauce ---------- */
   function sauceLook() {
     const a = state.sauceAmt;
-    sauceEl.style.opacity = a === "light" ? 0.72 : 1;
+    sauceEl.style.opacity = a === "light" ? 0.78 : 1;
     sauceEl.style.filter = a === "extra" ? "saturate(1.15) contrast(1.06)" : "";
+  }
+  const sauceUrl = (id) => (id ? `url(${A}sauce-${state.baked ? "baked" : "raw"}-${id}.webp)` : "");
+  function swapSauce(animate) { // raw <-> baked look of the same sauce
+    if (!state.sauce) return;
+    sauceOld.style.backgroundImage = sauceEl.style.backgroundImage; gsap.set(sauceOld, { opacity: 1 });
+    sauceEl.style.backgroundImage = sauceUrl(state.sauce);
+    if (animate && !RM) gsap.fromTo(sauceEl, { opacity: 0 }, { opacity: state.sauceAmt === "light" ? 0.78 : 1, duration: 0.9, onComplete: () => gsap.set(sauceOld, { opacity: 0 }) });
+    else { gsap.set(sauceOld, { opacity: 0 }); sauceLook(); }
   }
   function setSauce(id, dropPt, animate = true) {
     state.sauce = id;
     sauceOld.style.backgroundImage = sauceEl.style.backgroundImage;
     sauceOld.style.opacity = sauceEl.style.backgroundImage ? 1 : 0;
-    sauceEl.style.backgroundImage = id ? `url(${A}tex-sauce-${id}.webp)` : "";
+    sauceEl.style.backgroundImage = sauceUrl(id);
     sauceLook();
     if (id && animate && !RM) {
       const p = toIn(dropPt);
@@ -192,48 +196,8 @@
     syncUI();
   }
 
-  /* ---------- cheese (raw shreds on canvas, melted texture when baked) ---------- */
+  /* ---------- cheese: real photographed layers (shredded raw / melted baked), sauce shows through ---------- */
   const groups = {}; // id -> element
-  function drawShreds(cv, id, animate) {
-    const ing = ING[id], sh = SHRED[ing.shred] || SHRED.mozzarella;
-    const reg = state.reg[id] || "whole", idx = Math.max(0, state.items.filter((x) => ING[x].melt).indexOf(id));
-    const S = cv.width, ctx = cv.getContext("2d"), rnd = seeded("sh" + id + reg + state.amt[id]);
-    const n = Math.round((sh.k === "crumb" ? 480 : 900) * AMT[state.amt[id] || "regular"] * REG_FRAC[reg] * (idx ? 0.55 : 1));
-    const list = [];
-    let tries = 0;
-    while (list.length < n && tries < n * 6) {
-      tries++;
-      const a = rnd() * 6.2832, d = Math.sqrt(rnd()) * 47;
-      const x = 50 + Math.cos(a) * d, y = 50 + Math.sin(a) * d;
-      if (!inRegion(reg, x, y, 0.6)) continue;
-      list.push({ x: (x / 100) * S, y: (y / 100) * S, d, ang: rnd() * Math.PI, len: (0.018 + rnd() * 0.026) * S, w: (0.0065 + rnd() * 0.0035) * S, bend: (rnd() - 0.5) * 0.9, t: rnd() });
-    }
-    list.sort((p, q) => p.d - q.d); // spreads from the centre outwards
-    ctx.clearRect(0, 0, S, S);
-    ctx.lineCap = "round";
-    const draw = (p) => {
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.ang);
-      ctx.shadowColor = "rgba(80,40,8,.35)"; ctx.shadowBlur = S * 0.003; ctx.shadowOffsetY = S * 0.0016;
-      if (sh.k === "crumb") {
-        const r = p.w * 1.3;
-        ctx.fillStyle = sh.c[1]; ctx.beginPath(); ctx.ellipse(0, 0, r * 1.15, r, 0, 0, 6.3); ctx.fill();
-        ctx.shadowColor = "transparent"; ctx.fillStyle = sh.c[0]; ctx.beginPath(); ctx.ellipse(-r * 0.15, -r * 0.15, r * 0.9, r * 0.75, 0, 0, 6.3); ctx.fill();
-      } else {
-        const hl = p.len / 2;
-        ctx.strokeStyle = sh.c[1]; ctx.lineWidth = p.w;
-        ctx.beginPath(); ctx.moveTo(-hl, 0); ctx.quadraticCurveTo(0, p.bend * hl, hl, 0); ctx.stroke();
-        ctx.shadowColor = "transparent"; ctx.strokeStyle = sh.c[0]; ctx.lineWidth = p.w * 0.55;
-        ctx.beginPath(); ctx.moveTo(-hl * 0.9, -p.w * 0.12); ctx.quadraticCurveTo(0, p.bend * hl - p.w * 0.12, hl * 0.9, -p.w * 0.12); ctx.stroke();
-      }
-      ctx.restore();
-    };
-    if (!animate || RM) { list.forEach(draw); return; }
-    let i = 0;
-    const per = Math.max(30, Math.ceil(list.length / 40));
-    const step = () => { for (let k = 0; k < per && i < list.length; k++) draw(list[i++]); if (i < list.length) cv._raf = requestAnimationFrame(step); };
-    cancelAnimationFrame(cv._raf);
-    step();
-  }
   function drawMelt(id, animate) {
     const ing = ING[id];
     const idx = Math.max(0, state.items.filter((x) => ING[x].melt).indexOf(id));
@@ -241,23 +205,26 @@
     let g = groups[id];
     if (!g) {
       g = div("pz-cheese"); g.dataset.id = id;
-      g.innerHTML = `<div class="tex"></div><canvas width="720" height="720"></canvas>`;
+      g.innerHTML = `<div class="c-in"><img class="c-raw" alt=""><img class="c-raw c-x" alt=""><img class="c-bk" alt="" loading="lazy"></div>`;
       meltEl.appendChild(g); groups[id] = g;
     }
     g.style.clipPath = CLIP[reg];
-    const tex = g.querySelector(".tex"), cv = g.querySelector("canvas");
-    tex.style.backgroundImage = `url(${A}tex-cheese-${ing.melt}.webp)`;
-    const blotch = idx > 0 || state.cheeseTop;
-    const m = blotch ? `url(${A}blotch-${"abc"[idx % 3]}.png)` : "none";
-    tex.style.webkitMaskImage = tex.style.maskImage = m;
-    tex.style.transform = blotch ? `rotate(${idx * 97}deg)` : "";
-    tex.dataset.op = (amt === "light" ? 0.75 : 1) * (idx > 0 ? 0.88 : 1) * (state.cheeseTop ? 0.85 : 1);
-    gsap.set(tex, { opacity: state.baked ? +tex.dataset.op : 0 });
-    gsap.set(cv, { opacity: state.baked ? 0 : 1 });
-    drawShreds(cv, id, animate);
-    if (animate && !RM && state.baked) {
+    const inn = g.querySelector(".c-in");
+    g.querySelectorAll(".c-raw").forEach((im) => (im.src = `${A}cheese-raw-${ing.melt}.webp`));
+    g.querySelector(".c-bk").src = `${A}cheese-baked-${ing.melt}.webp`;
+    // a second cheese only covers part of the pizza; "light" thins it out; "extra" adds a second sprinkle
+    const thin = idx > 0 || amt === "light";
+    const m = thin ? `url(${A}blotch-${"abc"[(idx + (amt === "light" ? 1 : 0)) % 3]}.png)` : "none";
+    inn.style.webkitMaskImage = inn.style.maskImage = m;
+    inn.style.transform = `rotate(${idx * 97}deg)`;
+    g.querySelector(".c-x").style.display = amt === "extra" ? "" : "none";
+    g.querySelectorAll(".c-raw").forEach((im) => gsap.set(im, { opacity: state.baked ? 0 : 1 }));
+    gsap.set(g.querySelector(".c-bk"), { opacity: state.baked ? 1 : 0 });
+    if (amt === "extra") g.querySelector(".c-bk").style.filter = "brightness(1.03) saturate(1.05)"; else g.querySelector(".c-bk").style.filter = "";
+    if (animate && !RM) { // spreads from the centre outwards
       const o = { r: 0 };
-      gsap.to(o, { r: 150, duration: 1.1, ease: "power2.out", onUpdate: () => (tex.style.clipPath = `circle(${o.r}% at 50% 50%)`), onComplete: () => (tex.style.clipPath = "") });
+      gsap.to(o, { r: 75, duration: 0.9, ease: "power2.out", onUpdate: () => (inn.style.clipPath = `circle(${o.r}% at 50% 50%)`), onComplete: () => (inn.style.clipPath = "") });
+      gsap.fromTo(inn, { scale: 0.92 }, { scale: 1, duration: 0.9, ease: "power2.out" });
     }
   }
 
@@ -274,7 +241,7 @@
     const ing = ING[id], reg = state.reg[id] || "whole", amt = state.amt[id] || "regular";
     const size = ing.size || 10, me = size * 0.42;
     const count = Math.max(1, Math.round((ing.n || 10) * AMT[amt] * REG_FRAC[reg]));
-    const maxD = 50 - size * 0.45;
+    const maxD = 47 - size * 0.5;
     const rnd = seeded("pos" + id + reg);
     // dense, even candidate field (sunflower spiral)
     const K = 700, cand = [];
@@ -446,9 +413,13 @@
   function renderCtl(pop = false) {
     const id = state.active;
     if (!id || (id !== "sauce" && !state.amt[id]) || (id === "sauce" && !state.sauce)) {
-      if (ctl.classList.contains("on")) { ctl.classList.remove("on"); if (!RM) gsap.to(ctl, { opacity: 0, y: 8, duration: 0.25 }); }
+      ctl.classList.add("on", "idle");
+      ctl.innerHTML = `<span class="ctl-hint">Tap an ingredient to add it · tap it again for amount and half / quarter</span>`;
+      gsap.set(ctl, { opacity: 1, y: 0 });
       return;
     }
+    const wasIdle = ctl.classList.contains("idle");
+    ctl.classList.remove("idle");
     const isSauce = id === "sauce", ing = isSauce ? ING[state.sauce] : ING[id];
     const amt = isSauce ? state.sauceAmt : state.amt[id], reg = state.reg[id] || "whole";
     const q = /^q\d$/.test(reg) ? reg : "q0";
@@ -465,7 +436,7 @@
     }
     h += `<button type="button" class="ctl-rm" data-rm="${isSauce ? "sauce" : id}" aria-label="Remove ${ing.name}">×</button>`;
     ctl.innerHTML = h;
-    if (!ctl.classList.contains("on")) { ctl.classList.add("on"); if (!RM) gsap.fromTo(ctl, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: "back.out(2)" }); else gsap.set(ctl, { opacity: 1, y: 0 }); }
+    if (wasIdle || !ctl.classList.contains("on")) { ctl.classList.add("on"); if (!RM) gsap.fromTo(ctl, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: "back.out(2)" }); else gsap.set(ctl, { opacity: 1, y: 0 }); }
     else if (pop && !RM) gsap.fromTo(ctl.children, { y: 6, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, stagger: 0.02 });
   }
   ctl.addEventListener("click", (e) => {
@@ -504,8 +475,8 @@
     { id: "dough", label: "Dough" },
     { id: "sauce", label: "Sauce" },
     { id: "cheese", label: "Cheese" },
-    { id: "charcuterie", label: "Charcuterie" },
-    { id: "veggie", label: "Veggies & more" },
+    { id: "charcuterie", label: "Meats" },
+    { id: "veggie", label: "Veggies" },
   ];
   const tabOf = (id) => { const g = ING[id].group; return g === "charcuterie" && ING[id].kind === "cheese" && false ? "cheese" : g; };
   function chip(ing) {
