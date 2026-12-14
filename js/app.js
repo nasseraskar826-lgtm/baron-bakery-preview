@@ -86,6 +86,7 @@
     $$(".cat", body).forEach((p) => { const on = p.dataset.cat === b.dataset.cat; p.hidden = !on; if (on) animateCards(p); });
     ScrollTrigger.refresh();
   });
+  if (window.hscroll) hscroll(tabs);
   requestAnimationFrame(() => moveInd($(".tab.on", tabs), false));
   window.addEventListener("resize", () => moveInd($(".tab.on", tabs), false));
   if (!RM) ScrollTrigger.create({ trigger: body, start: "top 80%", once: true, onEnter: () => animateCards($(".cat:not([hidden])", body)) });

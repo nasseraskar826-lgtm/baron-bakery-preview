@@ -639,12 +639,9 @@
   function pickDough(type) {
     setDough(type);
     toast(`${L.doughs.find((d) => d.id === type).name} dough`);
-    setTimeout(() => showTab("sauce"), 450);
   }
   function pick(id, from) {
-    const ing = ING[id], fresh = ing.group === "sauce" ? state.sauce !== id : !state.amt[id];
     addItem(id, from);
-    if (fresh && ing.group === "sauce" && !state.items.some((x) => ING[x].melt)) setTimeout(() => showTab("cheese"), 700);
   }
   function bindDrag(root) {
     let pend = null;
@@ -690,6 +687,7 @@
   /* ---------- init ---------- */
   renderTray();
   renderPresets();
+  if (window.hscroll) { hscroll($("#lab-presets")); hscroll($(".lab-tabs", tray)); }
   tray.addEventListener("click", (e) => { const t = e.target.closest(".lab-tab"); if (t) showTab(t.dataset.tab); });
   bindDrag(tray);
   view.addEventListener("click", (e) => { const b = e.target.closest("[data-view]"); if (b) setBaked(b.dataset.view === "baked"); });

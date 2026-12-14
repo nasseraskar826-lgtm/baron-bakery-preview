@@ -129,6 +129,28 @@ button { font: inherit; color: inherit; }
   background: var(--cream); box-shadow: var(--shadow); overflow-x: auto; scrollbar-width: none;
 }
 .tabs::-webkit-scrollbar { display: none; }
+/* scrollable pill rows (js/hscroll.js) */
+.hs { position: relative; min-width: 0; }
+.hs:has(> .tabs) { width: max-content; max-width: calc(100% - 2 * var(--pad)); margin: 0 auto 40px; }
+.hs > .tabs { margin: 0; max-width: 100%; }
+.hs:has(> .lab-tabs) { margin-bottom: 14px; }
+.hs > .lab-tabs { margin-bottom: 0; }
+.hs:has(> .lab-presets) { flex: 1; }
+.hs > .lab-presets { mask-image: none; }
+.hs > * { cursor: grab; scroll-behavior: auto; overscroll-behavior-x: contain; }
+.hs.dragging > * { cursor: grabbing; user-select: none; }
+.hs.dragging button { pointer-events: none; }
+.hs-btn { position: absolute; z-index: 3; top: 50%; width: 34px; height: 34px; margin-top: -17px; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  background: var(--choc); color: var(--cream); box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .55); opacity: 0; pointer-events: none; transform: scale(.7); transition: opacity .25s, transform .3s var(--spring); }
+.hs-btn.hs-prev { left: -6px; } .hs-btn.hs-prev svg { transform: scaleX(-1); }
+.hs-btn.hs-next { right: -6px; }
+.hs.can-prev .hs-btn.hs-prev, .hs.can-next .hs-btn.hs-next { opacity: 1; pointer-events: auto; transform: scale(1); }
+.hs-btn:hover { transform: scale(1.08); }
+.lab-presets-wrap .hs-btn { background: var(--cream); color: var(--choc); }
+.hs.can-next > * { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+.hs.can-prev > * { -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%); mask-image: linear-gradient(90deg, transparent, #000 15%); }
+.hs.can-prev.can-next > * { -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); }
+@media (hover: none) { .hs-btn { display: none; } }
 .tab { position: relative; z-index: 1; border: 0; background: none; padding: 12px 20px; border-radius: 999px; font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap; transition: color .3s; color: var(--muted); }
 .tab.on { color: var(--cream); }
 .tab-ind, .lab-tab-ind { position: absolute; z-index: 0; top: 6px; bottom: 6px; left: 0; border-radius: 999px; background: var(--choc); }
@@ -169,9 +191,9 @@ button { font: inherit; color: inherit; }
 .lab .sec-title { color: var(--cream); }
 .lab .sec-sub { color: #d9c6ad; }
 .lab .sec-sub b { color: var(--cream); }
-.lab-presets-wrap { display: flex; align-items: center; gap: 14px; padding: 0 var(--pad); max-width: 1400px; margin: 0 auto 28px; }
+.lab-presets-wrap { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 0 var(--pad); max-width: 1400px; margin: 0 auto 28px; }
 .lab-presets-label { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--sand); font-weight: 700; white-space: nowrap; }
-.lab-presets { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px; mask-image: linear-gradient(90deg, #000 90%, transparent); }
+.lab-presets { display: flex; gap: 8px; overflow-x: auto; min-width: 0; scrollbar-width: none; padding: 4px; mask-image: linear-gradient(90deg, #000 90%, transparent); }
 .lab-presets::-webkit-scrollbar { display: none; }
 .preset { flex: none; border: 1px solid rgba(255, 252, 246, .18); background: rgba(255, 252, 246, .06); color: var(--cream); padding: 10px 16px; border-radius: 999px; font-weight: 600; font-size: 13px; cursor: pointer; transition: background .25s, transform .4s var(--spring), color .25s; }
 .preset:hover { background: rgba(255, 252, 246, .14); transform: translateY(-2px); }
@@ -180,9 +202,10 @@ button { font: inherit; color: inherit; }
 .lab-grid { position: relative; display: grid; grid-template-columns: minmax(300px, 1fr) minmax(360px, 1.25fr) minmax(260px, .8fr); gap: clamp(16px, 2vw, 28px); align-items: start; max-width: 1400px; margin: 0 auto; padding: 0 var(--pad); }
 
 .lab-tray { background: var(--cream); color: var(--choc); border-radius: var(--r-lg); padding: 14px; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .6); }
-.lab-tabs { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; background: var(--paper-2); border-radius: 999px; padding: 4px; margin-bottom: 14px; }
+.lab-tabs { position: relative; display: flex; overflow-x: auto; scrollbar-width: none; gap: 2px; background: var(--paper-2); border-radius: 999px; padding: 4px; margin-bottom: 14px; }
 .lab-tabs::-webkit-scrollbar { display: none; }
-.lab-tab { position: relative; z-index: 1; border: 0; background: none; color: var(--muted); padding: 9px 4px; border-radius: 999px; font: inherit; font-weight: 700; font-size: 12.5px; cursor: pointer; white-space: nowrap; transition: color .3s; display: flex; align-items: center; justify-content: center; }
+.lab-tabs::after { content: ""; flex: 0 0 4px; }
+.lab-tab { position: relative; z-index: 1; border: 0; background: none; color: var(--muted); padding: 9px 14px; border-radius: 999px; font: inherit; font-weight: 700; font-size: 13px; flex: none; cursor: pointer; white-space: nowrap; transition: color .3s; display: flex; align-items: center; justify-content: center; }
 .lab-tab.on { color: var(--cream); }
 .lab-tab-ind { background: var(--choc); top: 4px; bottom: 4px; }
 .lab-pane { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-height: 540px; overflow-y: auto; padding: 4px 4px 8px; scrollbar-width: thin; scrollbar-color: rgba(63, 39, 23, .25) transparent; }
@@ -384,6 +407,7 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   .br-grid { grid-template-columns: 1fr; }
   .lab-presets-wrap { flex-direction: column; align-items: flex-start; gap: 8px; }
   .lab-presets { width: 100%; }
+  .hs:has(> .lab-presets) { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
