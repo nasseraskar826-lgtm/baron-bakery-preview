@@ -65,7 +65,23 @@
   L.veggies.forEach((v) => (ING[v.id] = { ...v, group: "veggie", chip: v.id }));
   Object.values(ING).forEach((i) => Object.assign(i, LOOK[i.id] || {}));
   const MENU_PIZZA = Object.fromEntries(D.menu.pizza.items.map((p) => [p.id, p]));
-  const pieceSrc = (key, k) => `${A}p/${key}-${k % (PIECES[key] || 1)}.webp`;
+  const pieceSrc = (key, k, baked = state.baked) => `${A}p/${key}-${k % (PIECES[key] || 1)}${baked ? "-b" : ""}.webp`;
+  // every piece has a cooked twin (<key>-<n>-b.webp): crossfade to it when the pizza bakes
+  function bakePieces(animate) {
+    topEl.querySelectorAll(".pz-grp").forEach((g) => {
+      const id = g.dataset.id;
+      g.querySelectorAll("img.pc:not(.pc-ghost)").forEach((img) => {
+        const next = pieceSrc(id, img._t.k);
+        if (img.src.endsWith(next.split("/").pop())) return;
+        if (!animate || RM) { img.src = next; return; }
+        const ghost = img.cloneNode(); ghost.classList.add("pc-ghost"); ghost._t = img._t;
+        img.after(ghost);
+        const pre = new Image(); pre.src = next;
+        const go = () => { img.src = next; gsap.to(ghost, { opacity: 0, duration: 0.9, delay: 0.15 + Math.random() * 0.25, ease: "power1.inOut", onComplete: () => ghost.remove() }); };
+        if (pre.complete) go(); else { pre.onload = go; pre.onerror = go; }
+      });
+    });
+  }
   const chipSrc = (ing) => `${A}chip/${ing.chip}.webp?v=3`;
 
   /* ---------- state ---------- */
@@ -148,6 +164,7 @@
       else { gsap.set(bk, { opacity: on ? 1 : 0 }); gsap.set(raw, { opacity: on ? 0 : 1 }); }
     });
     swapSauce(animate);
+    bakePieces(animate);
     if (animate && !RM && on) {
       const heat = $(".pz-heat", stage);
       gsap.timeline().fromTo(heat, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1.04, duration: 0.45, ease: "power2.out" })

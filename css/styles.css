@@ -269,8 +269,7 @@ body.is-dragging .lab-stage::after { border-color: rgba(255, 252, 246, .35); ani
 .pz-grp .pc { position: absolute; height: auto; user-select: none; -webkit-user-drag: none; will-change: transform; }
 .pz-heat { position: absolute; inset: -4%; border-radius: 50%; pointer-events: none; opacity: 0; background: radial-gradient(closest-side, transparent 62%, rgba(255, 150, 40, .55) 80%, rgba(255, 110, 20, 0) 100%); mix-blend-mode: screen; }
 .pz-grp .pc { transition: filter .9s; }
-.pz.is-baked .pz-grp .pc { filter: sepia(.18) saturate(1.05) brightness(.94) contrast(1.06); }
-.pz.is-baked .pz-grp[data-id=basil] .pc, .pz.is-baked .pz-grp[data-id=rocca] .pc { filter: brightness(.97) saturate(.95); }
+.pz-grp .pc-ghost { pointer-events: none; }
 /* raw / baked switch above the pizza */
 .lab-view { position: relative; display: flex; width: max-content; margin: 0 auto 14px; padding: 4px; border-radius: 999px; background: rgba(0, 0, 0, .25); }
 .lab-view button { position: relative; z-index: 1; border: 0; background: none; color: #d9c6ad; font: inherit; font-size: 13px; font-weight: 700; padding: 8px 18px; border-radius: 999px; cursor: pointer; transition: color .3s; }
