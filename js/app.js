@@ -41,7 +41,7 @@
   const tabs = $("#menu-tabs"), body = $("#menu-body");
   tabs.innerHTML = cats.map(([k, c], i) => `<button type="button" role="tab" class="tab${i ? "" : " on"}" data-cat="${k}" aria-selected="${!i}">${c.title}</button>`).join("") + `<span class="tab-ind" aria-hidden="true"></span>`;
 
-  const img = (name, cls = "") => name ? `<img class="${cls}" src="assets/img/${name}.webp" alt="" loading="lazy" onerror="this.closest('.card')?.classList.add('noimg');this.remove()">` : "";
+  const img = (name, cls = "") => name ? `<img class="${cls}" src="assets/img/${name}.webp${name.includes("/chip/") ? "?v=2" : ""}" alt="" loading="lazy" onerror="this.closest('.card')?.classList.add('noimg');this.remove()">` : "";
   function catHTML(key, c) {
     const withImg = c.items.filter((i) => i.img), plain = c.items.filter((i) => !i.img);
     let h = `<p class="cat-intro">${c.intro}</p>`;

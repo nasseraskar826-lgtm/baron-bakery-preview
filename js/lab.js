@@ -66,7 +66,7 @@
   Object.values(ING).forEach((i) => Object.assign(i, LOOK[i.id] || {}));
   const MENU_PIZZA = Object.fromEntries(D.menu.pizza.items.map((p) => [p.id, p]));
   const pieceSrc = (key, k) => `${A}p/${key}-${k % (PIECES[key] || 1)}.webp`;
-  const chipSrc = (ing) => `${A}chip/${ing.chip}.webp`;
+  const chipSrc = (ing) => `${A}chip/${ing.chip}.webp?v=2`;
 
   /* ---------- state ---------- */
   const state = { dough: "traditional", sauce: "red", sauceAmt: "regular", items: [], amt: {}, reg: {}, cheeseTop: false, baked: false, active: null, preset: "margherita" };
