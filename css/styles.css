@@ -364,6 +364,8 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 .foot-line { font-weight: 300; font-size: clamp(20px, 2.4vw, 30px); line-height: 1.2; color: var(--paper); margin: 10px 0 0; }
 .foot-small { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; font-size: 13px; font-weight: 700; text-transform: uppercase; margin: 0; }
 .foot-credit { font-size: 12px; color: #c0ab96; margin: 14px 0 0; max-width: 640px; }
+.foot-by { margin: 10px 0 0; font-size: 14px; font-weight: 700; }
+.foot-by a { display: inline-flex; align-items: center; min-height: 44px; color: var(--paper); text-underline-offset: 4px; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1100px) {
