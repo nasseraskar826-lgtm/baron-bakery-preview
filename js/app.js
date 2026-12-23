@@ -1,4 +1,4 @@
-/* Baron Bakery — page: menu, branches, motion. */
+/* Baron Kitchen — page: menu and motion. */
 (function () {
   const D = window.BARON;
   const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -124,20 +124,6 @@
     if (lenis) lenis.scrollTo(lab, { offset: -60, duration: 1.1, onComplete: go }); else { lab.scrollIntoView(); go(); }
   });
 
-  /* ---------- branches ---------- */
-  $("#br-grid").innerHTML = D.branches.map((b, i) => `
-    <article class="br${b.soon ? " soon" : ""}">
-      <span class="br-num">0${i + 1}</span>
-      <h3>${b.name}</h3>
-      <p>${b.area}</p>
-      <p class="br-hours">${b.soon ? '<span class="soon-tag">Coming soon</span>' : b.hours}</p>
-      ${b.phones.length ? `<div class="br-links">${b.phones.map((p) => `<a href="tel:+961${p.replace(/\s/g, "")}">${p}</a>`).join("")}</div>` : ""}
-      <div class="br-actions">
-        ${b.wa ? `<a class="chip" href="https://wa.me/${b.wa}" target="_blank" rel="noopener">WhatsApp <span>→</span></a>` : ""}
-        <a class="chip ghost" href="https://www.google.com/maps/dir/?api=1&destination=${b.geo}" target="_blank" rel="noopener">Directions <span>↗</span></a>
-      </div>
-    </article>`).join("");
-
   if (RM) return;
 
   /* ---------- hero motion ---------- */
@@ -146,7 +132,7 @@
     .from(".hero-title .w", { yPercent: 110, opacity: 0, duration: 0.9, stagger: 0.07 }, "-=.3")
     .from(".hero-title .o-img", { scale: 0, rotation: -200, duration: 1.1, stagger: 0.12, ease: "back.out(2)" }, "<.15")
     .from(".hero-sub, .hero-cta", { y: 24, opacity: 0, duration: 0.7, stagger: 0.1 }, "-=.6")
-    .from(".hero-plate", { scale: 0.6, rotation: -90, opacity: 0, duration: 1.4, ease: "expo.out" }, 0.2)
+    .from(".hero-plate", { scale: 0.6, opacity: 0, duration: 1.4, ease: "expo.out" }, 0.2)
     .from(".hero-art .pill", { scale: 0, opacity: 0, duration: 0.7, stagger: 0.12, ease: "back.out(2.6)" }, 0.9);
   gsap.to(".hero-pizza", { rotation: 360, duration: 60, repeat: -1, ease: "none" });
   gsap.to(".o-img img", { rotation: 360, duration: 14, repeat: -1, ease: "none" });
@@ -163,21 +149,18 @@
 
   /* ---------- marquee ---------- */
   gsap.to(".marquee-track", { xPercent: -50, duration: 28, repeat: -1, ease: "none" });
-  /* story + oven strip */
-  gsap.from(".quote, .story-copy > p, .pillars li", { y: 40, opacity: 0, duration: 1, stagger: 0.08, ease: "power3.out", scrollTrigger: { trigger: ".story", start: "top 75%" } });
+  /* oven strip */
   const ovenT = document.querySelector(".oven-track");
   if (ovenT) gsap.fromTo(ovenT, { x: 0 }, { x: () => -(ovenT.scrollWidth - innerWidth) * 0.6, ease: "none", scrollTrigger: { trigger: ".oven", start: "top bottom", end: "bottom top", scrub: 0.6, invalidateOnRefresh: true } });
   gsap.from(".oven figure", { y: 60, opacity: 0, rotation: (i) => (i % 2 ? 4 : -4), duration: 1, stagger: 0.05, ease: "back.out(1.4)", scrollTrigger: { trigger: ".oven", start: "top 85%" } });
 
-  /* ---------- statement: words light up while scrolling ---------- */
-  const st = $("#statement");
-  st.innerHTML = st.textContent.split(" ").map((w) => `<span class="sw-word">${w}</span>`).join(" ");
-  gsap.fromTo(".sw-word", { opacity: 0.14 }, { opacity: 1, stagger: 0.1, ease: "none", scrollTrigger: { trigger: ".statement", start: "top 75%", end: "bottom 55%", scrub: true } });
-
   /* ---------- section heads ---------- */
   $$(".sec-head").forEach((h) => gsap.from(h.children, { y: 40, opacity: 0, duration: 0.9, stagger: 0.08, ease: "power3.out", scrollTrigger: { trigger: h, start: "top 85%" } }));
   gsap.from(".lab-grid > *", { y: 60, opacity: 0, duration: 1, stagger: 0.12, ease: "power3.out", scrollTrigger: { trigger: ".lab-grid", start: "top 80%" } });
-  gsap.from(".next-art .cr", { y: 120, rotation: (i) => [-30, 20, -10][i], opacity: 0, duration: 1.2, stagger: 0.12, ease: "back.out(1.4)", scrollTrigger: { trigger: ".next", start: "top 75%" } });
-  $$(".next-art .cr").forEach((c, i) => gsap.to(c, { y: -14 - i * 4, rotation: "+=4", duration: 2.6 + i * 0.4, yoyo: true, repeat: -1, ease: "sine.inOut" }));
-  gsap.from(".br", { y: 50, opacity: 0, rotation: (i) => (i - 1) * 4, duration: 0.9, stagger: 0.1, ease: "back.out(1.6)", scrollTrigger: { trigger: "#br-grid", start: "top 85%" } });
+  gsap.from(".soon", { y: 70, opacity: 0, duration: 1, stagger: 0.15, ease: "power3.out", scrollTrigger: { trigger: ".next-grid", start: "top 80%" } });
+  gsap.from(".next-art .cr", { y: 90, rotation: (i) => [-30, 20, -10][i], opacity: 0, duration: 1.2, stagger: 0.12, ease: "back.out(1.4)", scrollTrigger: { trigger: ".next-grid", start: "top 75%" } });
+  gsap.from(".board .bd", { scale: 0, rotation: (i) => (i % 2 ? 40 : -40), duration: 0.9, stagger: 0.08, ease: "back.out(1.7)", scrollTrigger: { trigger: ".soon-board", start: "top 70%" } });
+
+  /* ---------- brand waves: the layers slide past each other on scroll ---------- */
+  $$(".waves").forEach((w) => gsap.fromTo($$("path", w), { x: (i) => [-50, 40, -30][i] }, { x: (i) => [50, -40, 30][i], ease: "none", scrollTrigger: { trigger: w, start: "top bottom", end: "bottom top", scrub: 0.8 } }));
 })();

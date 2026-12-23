@@ -73,7 +73,7 @@
     document.querySelectorAll("[data-cart-count]").forEach((el) => (el.textContent = n || ""));
     // whatsapp message
     const br = D.branches.find((b) => b.id === branchSel.value) || D.branches[0];
-    const lines = [`Hi Baron! I'd like to order from ${br.name}:`, ""];
+    const lines = [`Hi Baron Kitchen! I'd like to order from ${br.name}:`, ""];
     items.forEach((it, i) => {
       const s = SIZE[it.size];
       lines.push(`${i + 1}. ${it.qty} × ${it.name} (${s.name}) — ${money(it.unit * it.qty)}`);

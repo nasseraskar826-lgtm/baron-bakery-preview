@@ -1,7 +1,8 @@
-/* Baron Bakery — all menu + builder content lives here.
+/* Baron Kitchen — all menu + builder content lives here.
    Prices come from the shop menu (Drive "mobile.pdf"). Lines marked TODO are placeholders to confirm with the client. */
 
 window.BARON = {
+  /* only used by the cart: which branch gets the WhatsApp order */
   branches: [
     { id: "barouk", name: "Al Barouk", area: "Main Road, Barouk View Center, Mount Lebanon", hours: "Mon – Sun · 8:00 am – 11:00 pm", phones: ["71 796 861", "25 241 699"], wa: "96171796861", geo: "33.709884,35.6761423" },
     { id: "aley", name: "Aley", area: "Industrial Zone, Aley, Mount Lebanon", hours: "Mon – Sun · 8:00 am – 11:00 pm", phones: ["79 065 622", "25 559 259"], wa: "96179065622", geo: "33.7989581,35.6093618" },

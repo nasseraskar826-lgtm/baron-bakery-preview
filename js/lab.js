@@ -199,6 +199,7 @@
   }
   function setSauce(id, dropPt, animate = true) {
     state.sauce = id;
+    gsap.killTweensOf(sauceEl, "opacity");
     sauceOld.style.backgroundImage = sauceEl.style.backgroundImage;
     sauceOld.style.opacity = sauceEl.style.backgroundImage ? 1 : 0;
     sauceEl.style.backgroundImage = sauceUrl(id);
@@ -396,6 +397,7 @@
     Object.values(groups).forEach((g) => g.remove());
     for (const k in groups) delete groups[k];
     state.items = []; state.amt = {}; state.reg = {}; state.active = null; state.sauceAmt = "regular";
+    state.cheeseTop = false; pz.classList.remove("cheese-top");
     renderCtl(); updateGuide();
   }
   let loadTok = 0;
@@ -408,7 +410,7 @@
     setBaked(false, animate);
     const pr = pid ? L.presets[pid] : null;
     state.preset = pid;
-    setSauce(pr ? pr.sauce : "red", null, animate);
+    setSauce(pr ? pr.sauce : null, null, animate); // blank = dough only
     const list = pr ? pr.items : [];
     list.forEach((id, i) => {
       if (animate && !RM) setTimeout(() => { if (tok === loadTok) addItem(id, null, { quiet: true }); }, 450 + i * 320);
@@ -416,7 +418,15 @@
     });
     if (thenBake) setTimeout(() => { if (tok === loadTok) setBaked(true); }, animate && !RM ? 900 + list.length * 320 : 0);
     syncUI();
-    if (animate) toast(pr ? `${MENU_PIZZA[pid].name} — now make it yours` : "Dough + red sauce — build it");
+    if (animate) toast(pr ? `${MENU_PIZZA[pid].name} — now make it yours` : "Just the dough — build it");
+  }
+
+  // back to nothing but plain dough
+  function startOver() {
+    state.qty = 1; state.size = "m";
+    loadPreset(null);
+    setDough("traditional");
+    showTab("dough");
   }
 
   /* ---------- per-item controls under the pizza ---------- */
@@ -754,12 +764,13 @@
   renderTray();
   renderPresets();
   if (window.hscroll) { hscroll($("#lab-presets")); hscroll($(".lab-tabs", tray)); }
+  if (window.vscroll) vscroll($(".lab-panes", tray));
   tray.addEventListener("click", (e) => { const t = e.target.closest(".lab-tab"); if (t) showTab(t.dataset.tab); });
   bindDrag(tray);
   view.addEventListener("click", (e) => { const b = e.target.closest("[data-view]"); if (b) setBaked(b.dataset.view === "baked"); });
   $("#lab-summary").addEventListener("click", (e) => {
     const b = e.target.closest("[data-rm]"); if (b) removeItem(b.dataset.rm);
-    if (e.target.closest("#lab-reset")) loadPreset(state.preset);
+    if (e.target.closest("#lab-reset")) startOver();
   });
   window.addEventListener("resize", () => { moveInd($(".lab-tab.on", tray), false); moveViewInd(false); });
   setDough("traditional", false);
