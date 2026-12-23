@@ -5,26 +5,8 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const money = (n) => "$" + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, "");
-  gsap.registerPlugin(ScrollTrigger);
 
-  /* ---------- smooth scroll ---------- */
-  let lenis = null;
-  if (!RM && window.Lenis) {
-    lenis = new Lenis({ lerp: 0.11, smoothWheel: true });
-    lenis.on("scroll", ScrollTrigger.update);
-    gsap.ticker.add((t) => lenis.raf(t * 1000));
-    gsap.ticker.lagSmoothing(0);
-  }
-  document.addEventListener("click", (e) => {
-    const a = e.target.closest('a[href^="#"]');
-    if (!a) return;
-    const id = a.getAttribute("href");
-    if (id.length < 2) return;
-    const t = $(id);
-    if (!t) return;
-    e.preventDefault();
-    if (lenis) lenis.scrollTo(t, { offset: -70, duration: 1.2 }); else t.scrollIntoView({ behavior: RM ? "auto" : "smooth" });
-  });
+  const goTo = (el) => el.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "start" });
 
   /* ---------- nav ---------- */
   const nav = $("#nav");
@@ -36,12 +18,15 @@
     lastY = y;
   }, { passive: true });
 
+  /* on phones the pizza sticks to the top while you build it: keep the bar out of its way */
+  new IntersectionObserver((e) => document.body.classList.toggle("in-lab", e[0].isIntersecting), { rootMargin: "0px 0px -80% 0px" }).observe($(".lab-grid"));
+
   /* ---------- menu ---------- */
   const cats = Object.entries(D.menu);
   const tabs = $("#menu-tabs"), body = $("#menu-body");
   tabs.innerHTML = cats.map(([k, c], i) => `<button type="button" role="tab" class="tab${i ? "" : " on"}" data-cat="${k}" aria-selected="${!i}">${c.title}</button>`).join("") + `<span class="tab-ind" aria-hidden="true"></span>`;
 
-  const img = (name, cls = "") => name ? `<img class="${cls}" src="assets/img/${name}.webp${name.includes("/chip/") ? "?v=3" : ""}" alt="" loading="lazy" onerror="this.closest('.card')?.classList.add('noimg');this.remove()">` : "";
+  const img = (name, cls = "") => name ? `<img class="${cls}" src="assets/img/${name}.webp" alt="" loading="lazy" decoding="async" onerror="this.closest('.card')?.classList.add('noimg');this.remove()">` : "";
   function catHTML(key, c) {
     const withImg = c.items.filter((i) => i.img), plain = c.items.filter((i) => !i.img);
     let h = `<p class="cat-intro">${c.intro}</p>`;
@@ -72,29 +57,23 @@
   body.innerHTML = cats.map(([k, c], i) => `<div class="cat" role="tabpanel" data-cat="${k}" ${i ? "hidden" : ""}>${catHTML(k, c)}</div>`).join("");
 
   function moveInd(btn, anim = true) {
-    const ind = $(".tab-ind", tabs);
-    const p = { x: btn.offsetLeft, width: btn.offsetWidth };
-    if (anim && !RM) gsap.to(ind, { ...p, duration: 0.55, ease: "elastic.out(1, .75)" }); else gsap.set(ind, p);
+    const ind = $(".tab-ind", tabs), p = { x: btn.offsetLeft, width: btn.offsetWidth };
+    if (anim && !RM) gsap.to(ind, { ...p, duration: 0.3, ease: "power3.out" }); else gsap.set(ind, p);
   }
   function animateCards(panel) {
     if (RM) return;
-    const cards = $$(".card", panel), rows = $$(".rows li, .drink", panel);
-    gsap.fromTo(cards, { y: 60, rotation: (i) => (i % 2 ? 6 : -6), opacity: 0, scale: 0.92 },
-      { y: 0, rotation: 0, opacity: 1, scale: 1, duration: 0.8, stagger: 0.05, ease: "back.out(1.5)" });
-    gsap.fromTo($$(".card-img img", panel), { rotation: -40, scale: 0.7 }, { rotation: 0, scale: 1, duration: 1.1, stagger: 0.05, ease: "power3.out" });
-    gsap.fromTo(rows, { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, stagger: 0.02, ease: "power2.out" });
+    gsap.fromTo(panel, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power2.out", clearProps: "transform,opacity" });
   }
   tabs.addEventListener("click", (e) => {
     const b = e.target.closest(".tab"); if (!b) return;
     $$(".tab", tabs).forEach((t) => { t.classList.toggle("on", t === b); t.setAttribute("aria-selected", t === b); });
     moveInd(b);
     $$(".cat", body).forEach((p) => { const on = p.dataset.cat === b.dataset.cat; p.hidden = !on; if (on) animateCards(p); });
-    ScrollTrigger.refresh();
   });
   if (window.hscroll) hscroll(tabs);
   requestAnimationFrame(() => moveInd($(".tab.on", tabs), false));
   window.addEventListener("resize", () => moveInd($(".tab.on", tabs), false));
-  if (!RM) ScrollTrigger.create({ trigger: body, start: "top 80%", once: true, onEnter: () => animateCards($(".cat:not([hidden])", body)) });
+
 
   /* customize / add buttons jump to the lab */
   const cardSize = (card) => (card.querySelector(".card-size .on") || {}).dataset?.sz || "m";
@@ -116,51 +95,17 @@
     }
     const c = e.target.closest("[data-custom]"), a = e.target.closest("[data-add]");
     if (!c && !a) return;
-    const lab = $("#lab");
-    const go = () => {
-      if (c) window.LAB.loadPreset(c.dataset.custom, cardSize(c.closest(".card")));
-      if (a) setTimeout(() => window.LAB.addItem(a.dataset.add, null), 200);
-    };
-    if (lenis) lenis.scrollTo(lab, { offset: -60, duration: 1.1, onComplete: go }); else { lab.scrollIntoView(); go(); }
+    if (c) window.LAB.loadPreset(c.dataset.custom, cardSize(c.closest(".card")));
+    if (a) window.LAB.addItem(a.dataset.add, null);
+    goTo($("#lab"));
   });
 
-  if (RM) return;
+  /* ---------- oven strip: swipe, drag or use the arrows ---------- */
+  if (window.hscroll) hscroll($(".oven-track"), { wheel: false });
 
-  /* ---------- hero motion ---------- */
-  const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
-  tl.from(".hero .eyebrow", { y: 20, opacity: 0, duration: 0.6 })
-    .from(".hero-title .w", { yPercent: 110, opacity: 0, duration: 0.9, stagger: 0.07 }, "-=.3")
-    .from(".hero-title .o-img", { scale: 0, rotation: -200, duration: 1.1, stagger: 0.12, ease: "back.out(2)" }, "<.15")
-    .from(".hero-sub, .hero-cta", { y: 24, opacity: 0, duration: 0.7, stagger: 0.1 }, "-=.6")
-    .from(".hero-plate", { scale: 0.6, opacity: 0, duration: 1.4, ease: "expo.out" }, 0.2)
-    .from(".hero-art .pill", { scale: 0, opacity: 0, duration: 0.7, stagger: 0.12, ease: "back.out(2.6)" }, 0.9);
-  gsap.to(".hero-pizza", { rotation: 360, duration: 60, repeat: -1, ease: "none" });
-  gsap.to(".o-img img", { rotation: 360, duration: 14, repeat: -1, ease: "none" });
-  $$(".hero-art .pill").forEach((p, i) => gsap.to(p, { y: i % 2 ? 10 : -10, duration: 2.4 + i * 0.3, yoyo: true, repeat: -1, ease: "sine.inOut" }));
-  /* mouse parallax */
-  const art = $(".hero-art");
-  window.addEventListener("pointermove", (e) => {
-    if (e.pointerType !== "mouse") return;
-    const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
-    gsap.to(".hero-plate", { x: x * 24, y: y * 18, duration: 1, ease: "power3.out" });
-    $$(".pill", art).forEach((p, i) => gsap.to(p, { x: x * (40 + i * 14), duration: 1.2, ease: "power3.out" }));
-  });
-  gsap.to(".hero-art", { yPercent: 18, scale: 0.92, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
-
-  /* ---------- marquee ---------- */
-  gsap.to(".marquee-track", { xPercent: -50, duration: 28, repeat: -1, ease: "none" });
-  /* oven strip */
-  const ovenT = document.querySelector(".oven-track");
-  if (ovenT) gsap.fromTo(ovenT, { x: 0 }, { x: () => -(ovenT.scrollWidth - innerWidth) * 0.6, ease: "none", scrollTrigger: { trigger: ".oven", start: "top bottom", end: "bottom top", scrub: 0.6, invalidateOnRefresh: true } });
-  gsap.from(".oven figure", { y: 60, opacity: 0, rotation: (i) => (i % 2 ? 4 : -4), duration: 1, stagger: 0.05, ease: "back.out(1.4)", scrollTrigger: { trigger: ".oven", start: "top 85%" } });
-
-  /* ---------- section heads ---------- */
-  $$(".sec-head").forEach((h) => gsap.from(h.children, { y: 40, opacity: 0, duration: 0.9, stagger: 0.08, ease: "power3.out", scrollTrigger: { trigger: h, start: "top 85%" } }));
-  gsap.from(".lab-grid > *", { y: 60, opacity: 0, duration: 1, stagger: 0.12, ease: "power3.out", scrollTrigger: { trigger: ".lab-grid", start: "top 80%" } });
-  gsap.from(".soon", { y: 70, opacity: 0, duration: 1, stagger: 0.15, ease: "power3.out", scrollTrigger: { trigger: ".next-grid", start: "top 80%" } });
-  gsap.from(".next-art .cr", { y: 90, rotation: (i) => [-30, 20, -10][i], opacity: 0, duration: 1.2, stagger: 0.12, ease: "back.out(1.4)", scrollTrigger: { trigger: ".next-grid", start: "top 75%" } });
-  gsap.from(".board .bd", { scale: 0, rotation: (i) => (i % 2 ? 40 : -40), duration: 0.9, stagger: 0.08, ease: "back.out(1.7)", scrollTrigger: { trigger: ".soon-board", start: "top 70%" } });
-
-  /* ---------- brand waves: the layers slide past each other on scroll ---------- */
-  $$(".waves").forEach((w) => gsap.fromTo($$("path", w), { x: (i) => [-50, 40, -30][i] }, { x: (i) => [50, -40, 30][i], ease: "none", scrollTrigger: { trigger: w, start: "top bottom", end: "bottom top", scrub: 0.8 } }));
+  /* ---------- motion is plain CSS: this only starts it on screen and stops it off screen ---------- */
+  const seen = new IntersectionObserver((ents) => ents.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+  $$(".sec-head, .soon").forEach((el) => { if (el.getBoundingClientRect().top > innerHeight) { el.classList.add("rv"); seen.observe(el); } });
+  const live = new IntersectionObserver((ents) => ents.forEach((e) => e.target.classList.toggle("off", !e.isIntersecting)));
+  $$(".hero, .marquee, .soon").forEach((el) => live.observe(el));
 })();

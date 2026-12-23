@@ -4,7 +4,7 @@
 (function () {
   const ARROW = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  window.hscroll = function (el) {
+  window.hscroll = function (el, { wheel = true } = {}) {
     if (!el || el.dataset.hs) return;
     el.dataset.hs = "1";
     const wrap = document.createElement("div");
@@ -33,7 +33,7 @@
     update();
 
     // mouse wheel: vertical wheel moves the row while it still has room in that direction
-    el.addEventListener("wheel", (e) => {
+    if (wheel) el.addEventListener("wheel", (e) => {
       const max = el.scrollWidth - el.clientWidth;
       if (max <= 0 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) { if (max > 0) e.stopPropagation(); return; }
       const d = e.deltaY;
@@ -96,8 +96,6 @@
       const p = pane(); if (!p) return;
       const m = max(), on = m > 4;
       box.classList.toggle("vs-on", on);
-      // Lenis must leave the wheel alone while the list itself can scroll
-      p.toggleAttribute("data-lenis-prevent", on);
       if (!on) { box.classList.remove("vs-more"); return; }
       thumb.style.height = Math.max(64, rail.clientHeight * (p.clientHeight / p.scrollHeight)) + "px";
       const f = Math.min(1, p.scrollTop / m);

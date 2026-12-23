@@ -18,7 +18,7 @@
   /* ---------- markup ---------- */
   const fab = document.createElement("button");
   fab.type = "button"; fab.className = "cart-fab"; fab.setAttribute("aria-label", "Open your order");
-  fab.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h7.6a1.5 1.5 0 0 0 1.5-1.1L20.5 9H7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.4" fill="currentColor"/><circle cx="17" cy="20" r="1.4" fill="currentColor"/></svg><span class="cart-fab-n">0</span><span class="cart-fab-t"></span>`;
+  fab.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 4H6l2.4 11h10.2l2-8H6.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="19.5" r="1.5" fill="currentColor"/><circle cx="17" cy="19.5" r="1.5" fill="currentColor"/></svg><span class="cart-fab-n">0</span><span class="cart-fab-t"></span>`;
   document.body.appendChild(fab);
 
   const drawer = document.createElement("div");

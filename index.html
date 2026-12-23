@@ -11,10 +11,9 @@
   <meta property="og:description" content="Pick a dough, drag your toppings on, order on WhatsApp.">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/img/favicon.png">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preload" href="assets/fonts/lato-700-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/lato-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=23">
+  <link rel="preload" href="assets/img/hero-pizza.webp" imagesrcset="assets/img/hero-pizza-s.webp 440w, assets/img/hero-pizza.webp 620w" imagesizes="(max-width: 860px) 200px, 440px" as="image" type="image/webp" fetchpriority="high">
+  <link rel="stylesheet" href="css/styles.css?v=24">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Restaurant","name":"Baron Kitchen","servesCuisine":["Pizza","Lebanese"],"priceRange":"$"}
   </script>
@@ -23,13 +22,13 @@
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="nav" id="nav">
-    <a class="nav-logo" href="#top" aria-label="Baron Kitchen home"><img src="assets/img/logo-kitchen.webp" alt="Baron Kitchen" width="64" height="64"></a>
+    <a class="nav-logo" href="#top" aria-label="Baron Kitchen home"><img src="assets/img/logo-s.webp" alt="Baron Kitchen" width="64" height="64"></a>
     <nav class="nav-links" aria-label="Main">
       <a href="#menu">Menu</a>
       <a href="#lab">Customizable</a>
       <a href="#next">Coming next</a>
     </nav>
-    <div class="nav-cta"><button type="button" class="nav-cart" data-open-cart aria-label="Open your order"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h7.6a1.5 1.5 0 0 0 1.5-1.1L20.5 9H7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.4" fill="currentColor"/><circle cx="17" cy="20" r="1.4" fill="currentColor"/></svg><b data-cart-count></b></button><a class="btn btn-sm" href="#lab">Build a pizza</a></div>
+    <div class="nav-cta"><button type="button" class="nav-cart" data-open-cart aria-label="Open your order"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 4H6l2.4 11h10.2l2-8H6.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="19.5" r="1.5" fill="currentColor"/><circle cx="17" cy="19.5" r="1.5" fill="currentColor"/></svg><b data-cart-count></b></button><a class="btn btn-sm" href="#lab">Build a pizza</a></div>
   </header>
 
   <main id="main">
@@ -38,8 +37,8 @@
       <div class="hero-copy">
         <p class="eyebrow"><span>Baron Kitchen</span><i>/</i><span>It starts in the dough</span></p>
         <h1 class="hero-title" aria-label="Your pizza. Your way.">
-          <span class="ln"><span class="w">Y</span><span class="o-img o-pizza" aria-hidden="true"><img src="assets/img/pizza-pepperoni.webp" alt=""></span><span class="w">ur</span> <span class="w">pizza.</span></span>
-          <span class="ln"><span class="w">Y</span><span class="o-img o-dough" aria-hidden="true"><img src="assets/img/pizza-margherita.webp" alt=""></span><span class="w">ur</span> <span class="w accent">way.</span></span>
+          <span class="ln"><span class="w">Y</span><span class="o-img o-pizza" aria-hidden="true"><img src="assets/img/o-pepperoni.webp" alt="" width="150" height="150"></span><span class="w">ur</span> <span class="w">pizza.</span></span>
+          <span class="ln"><span class="w">Y</span><span class="o-img o-dough" aria-hidden="true"><img src="assets/img/o-margherita.webp" alt="" width="150" height="150"></span><span class="w">ur</span> <span class="w accent">way.</span></span>
         </h1>
         <p class="hero-sub">Pick the dough. Drag on the sauce, the cheese, the charcuterie. We bake it fresh, to order.</p>
         <div class="hero-cta">
@@ -48,7 +47,7 @@
         </div>
       </div>
       <div class="hero-art" aria-hidden="true">
-        <div class="hero-plate"><img class="hero-pizza" src="assets/img/pizza-pepperoni.webp" alt=""></div>
+        <div class="hero-plate"><img class="hero-pizza" src="assets/img/hero-pizza.webp" srcset="assets/img/hero-pizza-s.webp 440w, assets/img/hero-pizza.webp 620w" sizes="(max-width: 860px) 200px, 440px" alt="" width="620" height="620" fetchpriority="high"></div>
         <span class="pill p1">Stuffed crust</span>
         <span class="pill p2">Pesto</span>
         <span class="pill p3">+ Halloumi</span>
@@ -71,18 +70,18 @@
       <div class="oven" aria-label="Fresh from our ovens">
         <h2 class="oven-label">Fresh from our ovens.</h2>
         <div class="oven-track">
-          <figure><img src="assets/img/br-sourdough.webp" alt="Seeded sourdough loaf" loading="lazy"><figcaption>Sourdough</figcaption></figure>
-          <figure><img src="assets/img/cr-pistachio.webp" alt="Pistachio croissant" loading="lazy"><figcaption>Pistachio croissant</figcaption></figure>
-          <figure><img src="assets/img/br-campagne.webp" alt="Pain de campagne" loading="lazy"><figcaption>Pain de campagne</figcaption></figure>
-          <figure><img src="assets/img/sw-donut-pistachio.webp" alt="Pistachio donut" loading="lazy"><figcaption>Pistachio donut</figcaption></figure>
-          <figure><img src="assets/img/br-baguette-brown.webp" alt="Brown baguette" loading="lazy"><figcaption>Brown baguette</figcaption></figure>
-          <figure><img src="assets/img/cr-lotus.webp" alt="Lotus croissant" loading="lazy"><figcaption>Lotus croissant</figcaption></figure>
-          <figure><img src="assets/img/br-sourdough-raisin.webp" alt="Raisin loaf, sliced" loading="lazy"><figcaption>Raisin loaf</figcaption></figure>
-          <figure><img src="assets/img/sw-cinnamon-choc.webp" alt="Chocolate roll" loading="lazy"><figcaption>Chocolate roll</figcaption></figure>
-          <figure><img src="assets/img/br-ciabatta-cereal.webp" alt="Cereal ciabatta" loading="lazy"><figcaption>Cereal ciabatta</figcaption></figure>
-          <figure><img src="assets/img/sw-donut-lotus.webp" alt="Lotus donut" loading="lazy"><figcaption>Lotus donut</figcaption></figure>
-          <figure><img src="assets/img/br-asrouneye.webp" alt="Kaak asrouneye" loading="lazy"><figcaption>Kaak</figcaption></figure>
-          <figure><img src="assets/img/sw-almond-roll.webp" alt="Almond roll" loading="lazy"><figcaption>Almond roll</figcaption></figure>
+          <figure><img src="assets/img/br-sourdough.webp" alt="Seeded sourdough loaf" loading="lazy" decoding="async"><figcaption>Sourdough</figcaption></figure>
+          <figure><img src="assets/img/cr-pistachio.webp" alt="Pistachio croissant" loading="lazy" decoding="async"><figcaption>Pistachio croissant</figcaption></figure>
+          <figure><img src="assets/img/br-campagne.webp" alt="Pain de campagne" loading="lazy" decoding="async"><figcaption>Pain de campagne</figcaption></figure>
+          <figure><img src="assets/img/sw-donut-pistachio.webp" alt="Pistachio donut" loading="lazy" decoding="async"><figcaption>Pistachio donut</figcaption></figure>
+          <figure><img src="assets/img/br-baguette-brown.webp" alt="Brown baguette" loading="lazy" decoding="async"><figcaption>Brown baguette</figcaption></figure>
+          <figure><img src="assets/img/cr-lotus.webp" alt="Lotus croissant" loading="lazy" decoding="async"><figcaption>Lotus croissant</figcaption></figure>
+          <figure><img src="assets/img/br-sourdough-raisin.webp" alt="Raisin loaf, sliced" loading="lazy" decoding="async"><figcaption>Raisin loaf</figcaption></figure>
+          <figure><img src="assets/img/sw-cinnamon-choc.webp" alt="Chocolate roll" loading="lazy" decoding="async"><figcaption>Chocolate roll</figcaption></figure>
+          <figure><img src="assets/img/br-ciabatta-cereal.webp" alt="Cereal ciabatta" loading="lazy" decoding="async"><figcaption>Cereal ciabatta</figcaption></figure>
+          <figure><img src="assets/img/sw-donut-lotus.webp" alt="Lotus donut" loading="lazy" decoding="async"><figcaption>Lotus donut</figcaption></figure>
+          <figure><img src="assets/img/br-asrouneye.webp" alt="Kaak asrouneye" loading="lazy" decoding="async"><figcaption>Kaak</figcaption></figure>
+          <figure><img src="assets/img/sw-almond-roll.webp" alt="Almond roll" loading="lazy" decoding="async"><figcaption>Almond roll</figcaption></figure>
         </div>
       </div>
     </section>
@@ -139,59 +138,49 @@
     <svg class="edge edge-out" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path class="e1" d="M-20 62C200 0 420 14 660 60S1120 116 1460 34V130H-20Z"/><path class="e2" d="M-20 96C220 40 460 52 700 92S1180 118 1460 66V130H-20Z"/></svg>
 
     <!-- COMING NEXT -->
-    <section class="next" id="next" aria-labelledby="next-title">
-      <div class="sec-head">
-        <p class="eyebrow"><span>03</span><i>/</i><span>More to customize</span></p>
-        <h2 id="next-title" class="sec-title">Coming next.</h2>
-      </div>
-      <div class="next-grid">
-        <article class="soon soon-croissant">
-          <div class="next-art" aria-hidden="true">
-            <img src="assets/img/cr-cheese.webp" alt="" class="cr cr1" loading="lazy">
-            <img src="assets/img/cr-zaatar.webp" alt="" class="cr cr2" loading="lazy">
-            <img src="assets/img/cr-chocolate.webp" alt="" class="cr cr3" loading="lazy">
-          </div>
-          <div class="soon-copy">
-            <span class="soon-tag">Coming soon</span>
-            <h3>The Croissant Lab.</h3>
-            <p>Open a buttery croissant and fill it your way: turkey &amp; emmental, bresaola &amp; rocca, halloumi &amp; zaatar.</p>
-          </div>
-        </article>
-        <article class="soon soon-board">
-          <div class="next-art board" aria-hidden="true">
-            <img src="assets/lab/chip/edam.webp?v=3" alt="" class="bd b-edam" loading="lazy">
-            <img src="assets/lab/chip/manchego.webp?v=3" alt="" class="bd b-manchego" loading="lazy">
-            <img src="assets/lab/chip/emmental.webp?v=3" alt="" class="bd b-emmental" loading="lazy">
-            <img src="assets/lab/chip/roquefort.webp?v=3" alt="" class="bd b-roquefort" loading="lazy">
-            <img src="assets/lab/chip/salami.webp?v=3" alt="" class="bd b-salami" loading="lazy">
-            <img src="assets/lab/chip/bresaola.webp?v=3" alt="" class="bd b-bresaola" loading="lazy">
-            <img src="assets/lab/chip/olives.webp?v=3" alt="" class="bd b-olives" loading="lazy">
-          </div>
-          <div class="soon-copy">
-            <span class="soon-tag">Coming soon</span>
-            <h3>The Cheese Board.</h3>
-            <p>Build a cheese and charcuterie board to share. Pick the cheeses, the cold cuts and what goes in between.</p>
-          </div>
-        </article>
-      </div>
+    <section class="next" id="next" aria-label="Coming next">
+      <article class="soon soon-croissant">
+        <div class="soon-copy">
+          <p class="eyebrow"><span>Coming next</span></p>
+          <h2 class="sec-title">The Croissant Lab.</h2>
+          <p>Open a buttery croissant and fill it your way: turkey &amp; emmental, bresaola &amp; rocca, halloumi &amp; zaatar.</p>
+        </div>
+        <div class="next-art" aria-hidden="true">
+          <img src="assets/img/cr-cheese.webp" alt="" class="cr cr1" loading="lazy" decoding="async">
+          <img src="assets/img/cr-zaatar.webp" alt="" class="cr cr2" loading="lazy" decoding="async">
+          <img src="assets/img/cr-chocolate.webp" alt="" class="cr cr3" loading="lazy" decoding="async">
+        </div>
+      </article>
+      <article class="soon soon-board">
+        <div class="soon-copy">
+          <p class="eyebrow"><span>Coming next</span></p>
+          <h2 class="sec-title">The Cheese Board.</h2>
+          <p>Build a cheese and charcuterie board to share. Pick the cheeses, the cold cuts and what goes in between.</p>
+        </div>
+        <div class="next-art" aria-hidden="true">
+          <img src="assets/lab/chip/manchego.webp" alt="" class="bd bd1" loading="lazy" decoding="async">
+          <img src="assets/lab/chip/edam.webp" alt="" class="bd bd2" loading="lazy" decoding="async">
+          <img src="assets/lab/chip/emmental.webp" alt="" class="bd bd3" loading="lazy" decoding="async">
+          <img src="assets/lab/chip/roquefort.webp" alt="" class="bd bd4" loading="lazy" decoding="async">
+          <img src="assets/lab/chip/salami.webp" alt="" class="bd bd5" loading="lazy" decoding="async">
+        </div>
+      </article>
     </section>
   </main>
 
   <svg class="waves waves-foot" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true"><path class="w1" d="M-60 96C140 10 330 24 560 92S1010 176 1210 88S1450 30 1500 44V240H-60Z"/><path class="w2" d="M-60 150C120 92 300 82 520 138S900 226 1130 146S1420 76 1500 96V240H-60Z"/><path class="w3" d="M-60 190C160 128 380 150 600 188S1040 214 1230 172S1440 138 1500 146V240H-60Z"/></svg>
   <footer class="foot">
-    <img src="assets/img/logo-kitchen.webp" alt="Baron Kitchen" width="150" height="150" loading="lazy">
+    <img src="assets/img/logo-kitchen.webp" alt="Baron Kitchen" width="150" height="150" loading="lazy" decoding="async">
     <p class="foot-line">It starts in the dough.</p>
     <p class="foot-small"><span>Baron Group</span><i>/</i><span>Baron Kitchen</span><i>/</i><span>© 2026</span></p>
     <p class="foot-credit">Pizza Lab: sauces, baked crusts, most toppings and ingredient icons generated with AI; mushroom, tomato and some cheese pieces and the raw dough texture from Pexels (Pexels licence). All other photos © Baron Group.</p>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="js/hscroll.js?v=23"></script>
-  <script src="js/data.js?v=23"></script>
-  <script src="js/cart.js?v=23"></script>
-  <script src="js/app.js?v=23"></script>
-  <script src="js/lab.js?v=23"></script>
+  <script defer src="js/vendor/gsap.min.js"></script>
+  <script defer src="js/hscroll.js?v=24"></script>
+  <script defer src="js/data.js?v=24"></script>
+  <script defer src="js/cart.js?v=24"></script>
+  <script defer src="js/app.js?v=24"></script>
+  <script defer src="js/lab.js?v=24"></script>
 </body>
 </html>
