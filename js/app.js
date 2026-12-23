@@ -1,4 +1,4 @@
-/* Baron Kitchen — page: menu and motion. */
+/* Baron Bakery — page: menu and motion. */
 (function () {
   const D = window.BARON;
   const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;

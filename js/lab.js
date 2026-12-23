@@ -39,7 +39,7 @@
     oregano: { size: 6, n: 14, z: 5 },
   };
   /* crust photos (raw + baked): radius of the topping area inside the crust, as a fraction of the image */
-  const DOUGH_R = { traditional: 0.418, pan: 0.414, stuffed: 0.401 };
+  const DOUGH_R = { traditional: 0.418, italian: 0.392, pan: 0.414, stuffed: 0.401 };
   const AMT = { light: 0.6, regular: 1, extra: 1.6 };
   const AMT_LABEL = { light: "Light", regular: "Regular", extra: "Extra" };
   const REGIONS = ["whole", "left", "right", "q0", "q1", "q2", "q3"];

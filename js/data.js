@@ -1,4 +1,4 @@
-/* Baron Kitchen — all menu + builder content lives here.
+/* Baron Bakery — all menu + builder content lives here.
    Prices come from the shop menu (Drive "mobile.pdf"). Lines marked TODO are placeholders to confirm with the client. */
 
 window.BARON = {
@@ -135,7 +135,9 @@ window.BARON = {
       { id: "l", name: "Large", cm: "36 cm", add: 4, scale: 1 },
     ],
     doughs: [
-      { id: "traditional", name: "Traditional", sub: "Thin & crusty", add: 0 },
+      { id: "traditional", name: "American", sub: "Classic, even crust", add: 0 }, // id kept: photos and saved carts use it
+      /* TODO client: confirm the price of the Italian dough */
+      { id: "italian", name: "Italian", sub: "Airy, uneven, fire-charred", add: 0 },
       { id: "pan", name: "Pan", sub: "Thick, baked in the pan", add: 1 },
       { id: "stuffed", name: "Stuffed Crust", sub: "Cheese inside the edge", add: 2 },
     ],
