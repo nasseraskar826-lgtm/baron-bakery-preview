@@ -1,104 +1,137 @@
 /* Baron Bakery — page: menu and motion. */
 (function () {
-  const D = window.BARON;
+  const D = window.BARON, L = D.lab, W = D.weight, money = D.money;
   const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const money = (n) => "$" + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, "");
 
   const goTo = (el) => el.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "start" });
 
   /* ---------- nav ---------- */
   const nav = $("#nav");
-  let lastY = 0;
+  let lastY = 0, jumping = 0; // jumping: the page is moving to a category by itself
   window.addEventListener("scroll", () => {
     const y = window.scrollY;
     nav.classList.toggle("scrolled", y > 30);
-    nav.classList.toggle("hide", y > lastY && y > 400 && !document.body.classList.contains("is-dragging"));
+    const hide = !!jumping || (y > lastY && y > 400 && !document.body.classList.contains("is-dragging"));
+    nav.classList.toggle("hide", hide);
+    document.body.classList.toggle("nav-on", !hide); // the menu tabs stick below the bar while it shows
     lastY = y;
   }, { passive: true });
 
   /* on phones the pizza sticks to the top while you build it: keep the bar out of its way */
   new IntersectionObserver((e) => document.body.classList.toggle("in-lab", e[0].isIntersecting), { rootMargin: "0px 0px -80% 0px" }).observe($(".lab-grid"));
 
-  /* ---------- menu ---------- */
+  /* ---------- menu: every category one after the other, so scrolling goes on to the next one ---------- */
   const cats = Object.entries(D.menu);
   const tabs = $("#menu-tabs"), body = $("#menu-body");
-  tabs.innerHTML = cats.map(([k, c], i) => `<button type="button" role="tab" class="tab${i ? "" : " on"}" data-cat="${k}" aria-selected="${!i}">${c.title}</button>`).join("") + `<span class="tab-ind" aria-hidden="true"></span>`;
+  tabs.innerHTML = cats.map(([k, c], i) => `<button type="button" class="tab${i ? "" : " on"}" data-cat="${k}"${i ? "" : ' aria-current="true"'}>${c.title}</button>`).join("") +
+    `<a class="tab tab-lab" href="#lab">Build your own</a><span class="tab-ind" aria-hidden="true"></span>`;
 
-  const img = (name, cls = "") => name ? `<img class="${cls}" src="assets/img/${name}.webp" alt="" loading="lazy" decoding="async" onerror="this.closest('.card')?.classList.add('noimg');this.remove()">` : "";
-  function catHTML(key, c) {
-    const withImg = c.items.filter((i) => i.img), plain = c.items.filter((i) => !i.img);
-    let h = `<p class="cat-intro">${c.intro}</p>`;
-    if (key === "drinks") {
-      h += `<div class="drinks"><div class="drinks-head"><span></span><span>R</span><span>L</span></div>${c.items.map((d) => `<div class="drink"><span>${d.name}</span><b>${money(d.price)}</b><b>${d.l ? money(d.l) : "—"}</b></div>`).join("")}</div>`;
-      return h;
+  const img = (name) => `<img src="assets/img/${name}.webp" alt="" loading="lazy" decoding="async">`;
+  const link = (cat, it) => `<a class="card-link" href="#item/${cat}/${it.id}">${it.name}</a>`; // covers the whole card
+  const add = `<button type="button" class="chip chip-add" data-cart>Add <span>+</span></button>`;
+  const pick = (list, on) => `<div class="card-size" role="group" aria-label="Size">${list.map((z) => `<button type="button" data-pick="${z.key}" data-price="${z.price}" aria-label="${z.name}" aria-pressed="${z.key === on}"${z.key === on ? ' class="on"' : ""}>${z.short}</button>`).join("")}</div>`;
+
+  function cardHTML(cat, it) {
+    let foot, size = "";
+    if (cat === "pizza") {
+      size = pick(L.sizes.map((s) => ({ key: s.id, name: `${s.name}, ${s.cm}, ${s.people}`, short: s.id.toUpperCase(), price: Math.max(1, it.price + s.add) })), "m");
+      foot = `<span class="price">${money(it.price)}</span>${add}`;
+    } else if (cat === "charcuterie") {
+      size = `<div class="qty card-w" role="group" aria-label="Weight"><button type="button" data-w="-1" aria-label="100 grams less">−</button><span data-g="${W.min}">${D.grams(W.min)}</span><button type="button" data-w="1" aria-label="100 grams more">+</button></div>`;
+      foot = `${it.kg ? `<span class="price">${money((it.kg * W.min) / 1000)}</span>` : ""}${add}`;
+    } else if (it.opts) {
+      foot = `<span class="price"><small>from</small> ${money(Math.min(...it.opts.map((o) => o.price)))}</span><a class="chip" href="#item/${cat}/${it.id}" aria-label="Choose your ${it.name}">Choose</a>`;
+    } else {
+      const o = D.opts(it);
+      if (o) size = pick(o.map((x, i) => ({ key: i, name: x.name, short: x.name, price: x.price })), 0);
+      foot = `<span class="price">${money(it.price)}</span>${add}`;
     }
-    if (withImg.length) {
-      h += `<div class="cards ${key}">` + withImg.map((it) => `
-        <article class="card">
-          <div class="card-img">${img(it.img)}</div>
-          <div class="card-body">
-            <h3>${it.name}</h3>
-            ${it.desc ? `<p>${it.desc}</p>` : ""}
-            ${key === "pizza" ? `
-            <div class="card-size" role="group" aria-label="Size">${D.lab.sizes.map((z) => `<button type="button" data-sz="${z.id}"${z.id === "m" ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"'}>${z.id.toUpperCase()}</button>`).join("")}</div>
-            <div class="card-foot"><span class="price" data-base="${it.price}">${money(it.price)}</span>
-              <button type="button" class="chip chip-add" data-cart="${it.id}">Add <span>+</span></button></div>
-            <button type="button" class="card-custom" data-custom="${it.id}">Customize it <span>→</span></button>` : `
-            <div class="card-foot"><span class="price">${it.from ? "from " : ""}${money(it.price)}</span>
-            ${key === "charcuterie" ? `<button type="button" class="chip" data-add="${it.id}">Add to pizza <span>+</span></button>` : ""}</div>`}
-          </div>
-        </article>`).join("") + `</div>`;
-    }
-    if (plain.length) h += `<ul class="rows">${plain.map((it) => `<li><span class="r-name">${it.name}${it.desc ? `<small>${it.desc}</small>` : ""}</span><span class="r-dots"></span><span class="price">${it.from ? "from " : ""}${money(it.price)}</span></li>`).join("")}</ul>`;
-    return h;
+    return `<article class="card" data-cat="${cat}" data-id="${it.id}">
+        <div class="card-img">${img(it.img)}</div>
+        <div class="card-body">
+          <h4>${link(cat, it)}</h4>
+          ${it.desc && cat !== "drinks" ? `<p>${it.desc}</p>` : ""}
+          ${it.kg ? `<p>${money(it.kg)} per kilo</p>` : ""}
+          ${size}
+          <div class="card-foot">${foot}</div>
+          ${cat === "pizza" ? `<button type="button" class="card-custom" data-custom>Customize it <span>→</span></button>` : ""}
+        </div>
+      </article>`;
   }
-  body.innerHTML = cats.map(([k, c], i) => `<div class="cat" role="tabpanel" data-cat="${k}" ${i ? "hidden" : ""}>${catHTML(k, c)}</div>`).join("");
+  const own = `<a class="card card-own" href="#lab"><div class="card-img"><img src="assets/lab/raw-traditional.webp" alt="" loading="lazy" decoding="async"></div>
+      <div class="card-body"><h4>Build your own</h4><p>Start from plain dough and add what you like.</p><div class="card-foot"><span class="price"><small>from</small> ${money(L.blankPrice + L.sizes[0].add)}</span><span class="chip">Start <span>→</span></span></div></div></a>`;
 
+  function catHTML(key, c) {
+    const cards = (list) => list.map((it) => cardHTML(key, it)).join("");
+    const inner = c.groups
+      ? c.groups.map((g) => `<div class="dr-panel dr-${g.id}"><h4 class="dr-title">${g.name}</h4><div class="cards ${key}">${cards(c.items.filter((i) => i.g === g.id))}</div></div>`).join("")
+      : `<div class="cards ${key}">${key === "pizza" ? own : ""}${cards(c.items)}</div>`;
+    return `<section class="cat" data-cat="${key}" aria-labelledby="cat-${key}"><header class="cat-head"><h3 id="cat-${key}">${c.title}</h3><p>${c.intro}</p></header>${inner}</section>`;
+  }
+  body.innerHTML = cats.map(([k, c]) => catHTML(k, c)).join("");
+  const sections = $$(".cat", body);
+
+  /* ---------- tabs follow the scroll, and a tap jumps to the category ---------- */
   function moveInd(btn, anim = true) {
     const ind = $(".tab-ind", tabs), p = { x: btn.offsetLeft, width: btn.offsetWidth };
-    if (anim && !RM) gsap.to(ind, { ...p, duration: 0.3, ease: "power3.out" }); else gsap.set(ind, p);
+    if (anim && !RM) gsap.to(ind, { ...p, duration: 0.3, ease: "power3.out", overwrite: true }); else gsap.set(ind, p);
   }
-  function animateCards(panel) {
-    if (RM) return;
-    gsap.fromTo(panel, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power2.out", clearProps: "transform,opacity" });
-  }
-  tabs.addEventListener("click", (e) => {
-    const b = e.target.closest(".tab"); if (!b) return;
-    $$(".tab", tabs).forEach((t) => { t.classList.toggle("on", t === b); t.setAttribute("aria-selected", t === b); });
+  function setTab(key) {
+    const b = $(`.tab[data-cat="${key}"]`, tabs); if (!b || b.classList.contains("on")) return;
+    $$(".tab[data-cat]", tabs).forEach((t) => { t.classList.toggle("on", t === b); if (t === b) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current"); });
     moveInd(b);
-    $$(".cat", body).forEach((p) => { const on = p.dataset.cat === b.dataset.cat; p.hidden = !on; if (on) animateCards(p); });
-  });
-  if (window.hscroll) hscroll(tabs);
+    if (tabs.scrollWidth > tabs.clientWidth) tabs.scrollTo({ left: b.offsetLeft - (tabs.clientWidth - b.offsetWidth) / 2, behavior: RM ? "auto" : "smooth" });
+  }
+  const spy = new IntersectionObserver((ents) => ents.forEach((e) => { if (e.isIntersecting && !jumping) setTab(e.target.dataset.cat); }), { rootMargin: "-30% 0px -69% 0px" });
+  sections.forEach((s) => spy.observe(s));
+
+  function jump(key) {
+    const s = sections.find((x) => x.dataset.cat === key);
+    setTab(key);
+    clearTimeout(jumping); jumping = setTimeout(() => (jumping = 0), 700);
+    // far away: go there at once, so the phone does not download every picture on the way
+    const near = Math.abs(s.getBoundingClientRect().top) < innerHeight * 1.2;
+    s.scrollIntoView({ behavior: near && !RM ? "smooth" : "instant", block: "start" });
+    if (!near && !RM) gsap.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out", clearProps: "opacity" });
+  }
+  tabs.addEventListener("click", (e) => { const b = e.target.closest(".tab[data-cat]"); if (b) jump(b.dataset.cat); });
+  if (window.hscroll) hscroll(tabs, { wheel: false, pick: false });
   requestAnimationFrame(() => moveInd($(".tab.on", tabs), false));
   window.addEventListener("resize", () => moveInd($(".tab.on", tabs), false));
 
-
-  /* customize / add buttons jump to the lab */
-  const cardSize = (card) => (card.querySelector(".card-size .on") || {}).dataset?.sz || "m";
+  /* ---------- buttons on the cards ---------- */
+  const picked = (card) => ($(".card-size .on", card) || { dataset: {} }).dataset.pick;
   body.addEventListener("click", (e) => {
-    const z = e.target.closest("[data-sz]");
-    if (z) {
-      const card = z.closest(".card");
-      card.querySelectorAll("[data-sz]").forEach((b) => { b.classList.toggle("on", b === z); b.setAttribute("aria-pressed", b === z); });
-      const pr = card.querySelector(".price"), sz = D.lab.sizes.find((x) => x.id === z.dataset.sz);
-      pr.textContent = money(Math.max(1, +pr.dataset.base + sz.add));
+    const card = e.target.closest(".card[data-id]"); if (!card) return;
+    const { cat, id } = card.dataset;
+    const p = e.target.closest("[data-pick]");
+    if (p) {
+      $$("[data-pick]", card).forEach((b) => { b.classList.toggle("on", b === p); b.setAttribute("aria-pressed", b === p); });
+      $(".price", card).textContent = money(+p.dataset.price);
+      return;
+    }
+    const w = e.target.closest("[data-w]");
+    if (w) {
+      const s = $("[data-g]", card), it = D.find(cat, id), g = Math.max(W.min, Math.min(W.max, +s.dataset.g + W.step * +w.dataset.w));
+      s.dataset.g = g; s.textContent = D.grams(g);
+      if (it.kg) $(".price", card).textContent = money((it.kg * g) / 1000);
       return;
     }
     const k = e.target.closest("[data-cart]");
     if (k) {
-      window.CART && CART.addMenu(k.dataset.cart, cardSize(k.closest(".card")));
+      if (cat === "pizza") CART.addMenu(id, picked(card) || "m");
+      else if (cat === "charcuterie") CART.addWeight(id, +$("[data-g]", card).dataset.g);
+      else CART.addItem(cat, id, +(picked(card) || 0));
       k.classList.remove("added"); void k.offsetWidth; k.classList.add("added");
-      k.innerHTML = `Added <span>✓</span>`; clearTimeout(k._t); k._t = setTimeout(() => (k.innerHTML = `Add <span>+</span>`), 1400);
+      k.innerHTML = `Added <span>✓</span>`; clearTimeout(k._t); k._t = setTimeout(() => { k.classList.remove("added"); k.innerHTML = `Add <span>+</span>`; }, 1400);
       return;
     }
-    const c = e.target.closest("[data-custom]"), a = e.target.closest("[data-add]");
-    if (!c && !a) return;
-    if (c) window.LAB.loadPreset(c.dataset.custom, cardSize(c.closest(".card")));
-    if (a) window.LAB.addItem(a.dataset.add, null);
-    goTo($("#lab"));
+    if (e.target.closest("[data-custom]")) { LAB.loadPreset(id, picked(card) || "m"); goTo($("#lab")); }
   });
+  /* "Build your own" opens on plain dough, never on a ready pizza left there from before */
+  document.addEventListener("click", (e) => { if (e.target.closest('a[href="#lab"]') && window.LAB) LAB.blank(); });
 
   /* ---------- oven strip: swipe, drag or use the arrows ---------- */
   if (window.hscroll) hscroll($(".oven-track"), { wheel: false });

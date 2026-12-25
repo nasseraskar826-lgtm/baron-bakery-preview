@@ -63,6 +63,7 @@
   L.sauces.forEach((s) => (ING[s.id] = { ...s, group: "sauce", chip: "sauce-" + s.id }));
   L.cheeses.forEach((c) => (ING[c.id] = { ...c, group: "cheese", chip: c.id }));
   D.menu.charcuterie.items.forEach((c) => (ING[c.id] = { id: c.id, name: c.name, add: c.price, group: "charcuterie", kind: c.kind, chip: c.id }));
+  L.meats.forEach((m) => (ING[m.id] = { ...m, group: "charcuterie", kind: "meat", chip: m.id }));
   L.veggies.forEach((v) => (ING[v.id] = { ...v, group: "veggie", chip: v.id }));
   Object.values(ING).forEach((i) => Object.assign(i, LOOK[i.id] || {}));
   const MENU_PIZZA = Object.fromEntries(D.menu.pizza.items.map((p) => [p.id, p]));
@@ -129,7 +130,7 @@
   const chipSrc = (ing) => `${A}chip/s/${ing.chip}.webp`;
 
   /* ---------- state ---------- */
-  const state = { dough: "traditional", sauce: "red", sauceAmt: "regular", items: [], amt: {}, reg: {}, cheeseTop: false, baked: false, active: null, preset: "margherita", size: "m", qty: 1, editing: null };
+  const state = { dough: "traditional", sauce: null, sauceAmt: "regular", items: [], amt: {}, reg: {}, cheeseTop: false, baked: false, active: null, preset: null, size: "m", qty: 1, editing: null };
   const SIZE = Object.fromEntries(L.sizes.map((x) => [x.id, x]));
 
   /* ---------- scaffold ---------- */
@@ -619,7 +620,7 @@
         <span class="ing-price">${d.sub}${d.add ? " · +" + money(d.add) : ""}</span><span class="ing-qty" aria-hidden="true"></span></button>`).join(""),
       sauce: L.sauces.map((s) => chip(ING[s.id])).join(""),
       cheese: L.cheeses.map((c) => chip(ING[c.id])).join("") + D.menu.charcuterie.items.filter((c) => c.kind === "cheese").map((c) => chip(ING[c.id])).join(""),
-      charcuterie: D.menu.charcuterie.items.filter((c) => c.kind !== "cheese").map((c) => chip(ING[c.id])).join(""),
+      charcuterie: L.meats.map((m) => chip(ING[m.id])).join("") + D.menu.charcuterie.items.filter((c) => c.kind !== "cheese").map((c) => chip(ING[c.id])).join(""),
       veggie: L.veggies.map((v) => chip(ING[v.id])).join(""),
     };
     $(".lab-panes", tray).innerHTML = TABS.map((t, i) => `<div class="lab-pane${t.id === "dough" ? " is-dough" : ""}" role="tabpanel" data-pane="${t.id}" ${i === 0 ? "" : "hidden"}>${panes[t.id]}</div>`).join("");
@@ -763,6 +764,7 @@
   }
   function editCart(it) {
     const lab = $("#lab");
+    if (window.PP) PP.leave();
     lab.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "start" });
     loadConfig(it.config, true);
     state.size = it.size; state.qty = it.qty; state.editing = it.uid;
@@ -892,12 +894,22 @@
     if (e.target.closest("#lab-cancel")) { state.editing = null; state.qty = 1; syncUI(); toast("Edit cancelled"); }
   });
 
-  /* the lab wakes up when it gets close: a margherita is laid down quietly, ready to change */
-  const wake = () => { if (!primed) loadPreset("margherita", false); };
+  /* the lab wakes up when it gets close, with plain dough only: the pizza is built from nothing */
+  const wake = () => { if (!primed) loadPreset(null, false); };
   new IntersectionObserver((ents, io) => { if (ents[0].isIntersecting) { io.disconnect(); wake(); } }, { rootMargin: "700px 0px" }).observe(stage);
   syncUI();
 
+  /* "Build your own": plain dough. A pizza the visitor is already changing, or editing from the cart, stays. */
+  function blank() {
+    const pr = state.preset && L.presets[state.preset];
+    if (!primed || !pr || state.editing) return;
+    const same = state.sauce === pr.sauce && state.items.length === pr.items.length && pr.items.every((id) => state.items.includes(id))
+      && !Object.values(state.amt).some((a) => a !== "regular") && !Object.values(state.reg).some((x) => x !== "whole") && state.dough === "traditional";
+    if (same) { loadPreset(null); showTab("dough"); }
+  }
+
   window.LAB = {
+    blank,
     loadPreset: (id, size) => { if (size) state.size = size; loadPreset(id); },
     editCart, getConfig: snapshot,
     state, addItem: (id, from, o) => { wake(); addItem(id, from, o); }, removeItem, setDough, setBaked, setAmt, setReg, setCheeseTop, setActive,

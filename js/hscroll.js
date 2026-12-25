@@ -4,7 +4,7 @@
 (function () {
   const ARROW = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  window.hscroll = function (el, { wheel = true } = {}) {
+  window.hscroll = function (el, { wheel = true, pick = true } = {}) {
     if (!el || el.dataset.hs) return;
     el.dataset.hs = "1";
     const wrap = document.createElement("div");
@@ -66,7 +66,7 @@
     el.addEventListener("dragstart", (e) => e.preventDefault());
 
     // keep the selected pill in view
-    el.addEventListener("click", (e) => {
+    if (pick) el.addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b || el.scrollWidth <= el.clientWidth) return;
       const l = b.offsetLeft, r = l + b.offsetWidth;

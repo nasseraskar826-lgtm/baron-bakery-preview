@@ -13,7 +13,7 @@
   <link rel="icon" href="assets/img/favicon.png">
   <link rel="preload" href="assets/fonts/montserrat-extrabold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/img/hero-pizza.webp" imagesrcset="assets/img/hero-pizza-s.webp 440w, assets/img/hero-pizza.webp 620w" imagesizes="(max-width: 860px) 200px, 440px" as="image" type="image/webp" fetchpriority="high">
-  <link rel="stylesheet" href="css/styles.css?v=26">
+  <link rel="stylesheet" href="css/styles.css?v=27">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Bakery","name":"Baron Bakery Group","servesCuisine":["Bakery","Pizza","Lebanese"],"priceRange":"$"}
   </script>
@@ -91,7 +91,7 @@
         <p class="eyebrow"><span>01</span><i>·</i><span>Our selection</span></p>
         <h2 id="menu-title" class="sec-title">The menu</h2>
       </div>
-      <div class="tabs" role="tablist" aria-label="Menu categories" id="menu-tabs"></div>
+      <div class="tabs" role="group" aria-label="Menu categories" id="menu-tabs"></div>
       <div class="menu-body" id="menu-body"></div>
     </section>
 
@@ -116,12 +116,12 @@
         </div>
         <aside class="lab-summary" id="lab-summary" aria-live="polite">
           <p class="eyebrow">Your pizza</p>
-          <h3 class="sum-name">Margherita</h3>
+          <h3 class="sum-name">Your own pizza</h3>
           <ul class="sum-list"></ul>
-          <div class="sum-total"><span>Total</span><b data-v="">$12</b></div>
+          <div class="sum-total"><span>Total</span><b data-v="">$10</b></div>
           <div class="sum-opts">
             <div class="sum-size" role="group" aria-label="Size">
-              <button type="button" data-size="s">S<small>25 cm</small></button><button type="button" data-size="m" class="on">M<small>30 cm</small></button><button type="button" data-size="l">L<small>36 cm</small></button>
+              <button type="button" data-size="s">Small<small>20 cm</small><small>1–2 people</small></button><button type="button" data-size="m" class="on">Medium<small>25 cm</small><small>2–3 people</small></button><button type="button" data-size="l">Large<small>30 cm</small><small>3–4 people</small></button>
             </div>
             <div class="qty sum-qty" role="group" aria-label="How many"><button type="button" data-qty="-1" aria-label="One less">−</button><span>1</span><button type="button" data-qty="1" aria-label="One more">+</button></div>
           </div>
@@ -167,15 +167,16 @@
     <img src="assets/img/logo-white.webp" alt="Baron Bakery Group" width="120" height="125" loading="lazy" decoding="async">
     <p class="foot-line">More than baking. A taste of Baron.</p>
     <p class="foot-small"><span>© 2026 Baron Bakery Group</span><i>·</i><span>Open daily 8:00 am – 11:00 pm</span></p>
-    <p class="foot-credit">Pizza Lab: sauces, Italian dough, baked crusts, most toppings and ingredient icons generated with AI; mushroom, tomato and some cheese pieces and the American dough texture from Pexels (Pexels licence). All other photos © Baron Bakery.</p>
+    <p class="foot-credit">Generated with AI: drinks, mini cakes and seven of the baked items (Saroukh, Meshtah, Ftiri Spinach, Bayd Bawarma, Mhammara, Chatta Harra, Nutella); in the Pizza Lab, the sauces, Italian dough, baked crusts, most toppings and ingredient icons. Mushroom, tomato and some cheese pieces and the American dough texture from Pexels (Pexels licence). All other photos © Baron Bakery.</p>
     <p class="foot-by"><a href="https://nasseraskar826-lgtm.github.io/" target="_blank" rel="noopener">© 2026 Done by Nasser</a></p>
   </footer>
 
   <script defer src="js/vendor/gsap.min.js"></script>
-  <script defer src="js/hscroll.js?v=25"></script>
-  <script defer src="js/data.js?v=25"></script>
-  <script defer src="js/cart.js?v=25"></script>
-  <script defer src="js/app.js?v=25"></script>
-  <script defer src="js/lab.js?v=25"></script>
+  <script defer src="js/hscroll.js?v=27"></script>
+  <script defer src="js/data.js?v=27"></script>
+  <script defer src="js/cart.js?v=27"></script>
+  <script defer src="js/product.js?v=27"></script>
+  <script defer src="js/app.js?v=27"></script>
+  <script defer src="js/lab.js?v=27"></script>
 </body>
 </html>
